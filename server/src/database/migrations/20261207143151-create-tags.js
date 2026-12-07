@@ -11,6 +11,7 @@ export default {
       name: {
         type: Sequelize.STRING,
         allowNull: false,
+        unique: true,
       },
 
       image: {
@@ -18,13 +19,13 @@ export default {
         allowNull: false,
       },
 
-      createdAt: {
+      created_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
       },
 
-      updatedAt: {
+      updated_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
@@ -32,7 +33,7 @@ export default {
     });
   },
 
-  async down (queryInterface, Sequelize) {
+  async down (queryInterface) {
     await queryInterface.dropTable('tags');
   }
 };

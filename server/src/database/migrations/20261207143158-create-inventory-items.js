@@ -1,6 +1,6 @@
 export default {
   async up (queryInterface, Sequelize) {
-    await queryInterface.createTable('terrainBlocks', {
+    await queryInterface.createTable('inventory_items', {
       id: {
         type: Sequelize.INTEGER,
         autoIncrement: true,
@@ -8,52 +8,63 @@ export default {
         primaryKey: true, 
       },
 
-      propertyId: {
+      property_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
+        unique: true,
         references: {
-          model: 'property',
+          model: 'properties',
           key: 'id',
         },
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE'
       },
 
-      itemId: {
+      item_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
+        unique: true,
         references: {
-          model: 'item',
+          model: 'items',
           key: 'id',
         },
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE'
       },
 
-      state: {
-        type: Sequelize.STRING,
-      },
-
-      fire_risk: {
+      quantity: {
         type: Sequelize.INTEGER,
-        allowNull: false
+        defaultValue: 1,
       },
 
-      createdAt: {
+      created_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
       },
 
-      updatedAt: {
+      updated_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
       },
     });
+
+    await queryInterface('inventory_items', {
+      fields: ['quantity'],
+      type: 'check',
+      where: {
+        quantity: { [Sequelize.Op.gte]: 0},
+      },
+      name: 'inventory_items_quantity_non_negative'
+    });
+
+    await queryInterface.addIndex('inventory_items', ['items_id'], {
+      name: 'inventory_items_item_id_idx',
+    });
   },
 
-  async down (queryInterface, Sequelize) {
-    await queryInterface.dropTable('terrainBlocks');
+  async down (queryInterface) {
+    await queryInterface.dropTable('inventory_items');
   }
 };

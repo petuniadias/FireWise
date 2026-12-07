@@ -1,6 +1,6 @@
 export default {
   async up (queryInterface, Sequelize) {
-    await queryInterface.createTable('userBadges', {
+    await queryInterface.createTable('user_badges', {
       id: {
         type: Sequelize.INTEGER,
         autoIncrement: true,
@@ -8,9 +8,10 @@ export default {
         primaryKey: true,
       },
       
-      id_user: {
+      user_id: {
         type: Sequelize.UUID,
         allowNull: false,
+        unique: true,
         references: {
           model: 'users',
           key: 'id',
@@ -19,9 +20,10 @@ export default {
         onDelete: 'CASCADE',
       },
 
-      id_badge: {
+      badge_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
+        unique: true,
         references: {
           model: 'badges',
           key: 'id',
@@ -30,21 +32,25 @@ export default {
         onDelete: 'RESTRICT'
       },
 
-      createdAt: {
+      created_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
       },
       
-      updatedAt: {
+      updated_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
       },
     });
+
+    await queryInterface.addIndex('user_badges', ['badge_id'], {
+      name: 'user_badges_badge_id_idx',
+    });
   },
 
   async down (queryInterface, Sequelize) {
-    await queryInterface.dropTable('userBadges');
+    await queryInterface.dropTable('user_badges');
   }
 };

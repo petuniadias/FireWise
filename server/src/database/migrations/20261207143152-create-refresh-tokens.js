@@ -1,38 +1,32 @@
 export default {
   async up (queryInterface, Sequelize) {
-    await queryInterface.createTable('inventoryItems', {
+    await queryInterface.createTable('refresh_tokens', {
       id: {
         type: Sequelize.INTEGER,
-        autoIncrement: true,
         allowNull: false,
         primaryKey: true, 
       },
 
-      propertyId: {
-        type: Sequelize.INTEGER,
+      user_id: {
+        type: Sequelize.UUID,
         allowNull: false,
         references: {
-          model: 'property',
+          model: 'users',
           key: 'id',
         },
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE'
       },
 
-      itemId: {
-        type: Sequelize.INTEGER,
+      token_hash: {
+        type: Sequelize.STRING,
         allowNull: false,
-        references: {
-          model: 'item',
-          key: 'id',
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE'
+        unique: true,
       },
 
-      quantity: {
-        type: Sequelize.INTEGER,
-        defaultValue: 1,
+      expires_at: {
+        type: Sequelize.DATE,
+        allowNull: false,
       },
 
       createdAt: {
@@ -47,9 +41,13 @@ export default {
         defaultValue: Sequelize.fn('NOW'),
       },
     });
+
+    await queryInterface.addIndex('refresh_tokens', ['user_id'], {
+      name: 'refresh_tokens_user_id_idx',
+    });
   },
 
-  async down (queryInterface, Sequelize) {
-    await queryInterface.dropTable('inventoryItems');
+  async down (queryInterface) {
+    await queryInterface.dropTable('refresh_tokens');
   }
 };

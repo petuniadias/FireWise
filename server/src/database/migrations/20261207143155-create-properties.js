@@ -1,6 +1,6 @@
 export default {
   async up (queryInterface, Sequelize) {
-    await queryInterface.createTable('propertyConditions', {
+    await queryInterface.createTable('properties', {
       id: {
         type: Sequelize.INTEGER,
         autoIncrement: true,
@@ -8,39 +8,25 @@ export default {
         primaryKey: true, 
       },
 
-      propertyId: {
+      user_id: {
         type: Sequelize.UUID,
         allowNull: false,
+        unique: true,
         references: {
-          model: 'property',
+          model: 'users',
           key: 'id',
         },
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE'
       },
 
-      wind: {
-        type: Sequelize.FLOAT,
-        allowNull: false,
-      },
-
-      temperature: {
-        type: Sequelize.FLOAT,
-        allowNull: false,
-      },
-
-      humidity: {
-        type: Sequelize.FLOAT,
-        allowNull: false,
-      },
-
-      createdAt: {
+      created_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
       },
 
-      updatedAt: {
+      updated_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
@@ -48,7 +34,7 @@ export default {
     });
   },
 
-  async down (queryInterface, Sequelize) {
-    await queryInterface.dropTable('propertyConditions');
+  async down (queryInterface) {
+    await queryInterface.dropTable('properties');
   }
 };
