@@ -4,3 +4,48 @@
   --color-primary: var(--color-green-600);
   --color-primary-dark: var(--color-green-700);
 }
+
+@layer base {
+  body {
+    font-family: "Roboto", sans-serif;
+    font-weight: 400;
+    font-size: 14px;
+    line-height: 140%;
+    letter-spacing: 0;
+  }
+
+  h1 {
+    font-weight: 500;
+    font-size: 28px;
+    line-height: 140%;
+    letter-spacing: 0;
+  }
+
+  h2 {
+    font-weight: 500;
+    font-size: 24px;
+    line-height: 140%;
+    letter-spacing: 0;
+  }
+
+  h3 {
+    font-weight: 500;
+    font-size: 20px;
+    line-height: 140%;
+    letter-spacing: 0;
+  }
+
+  h4 {
+    font-weight: 500;
+    font-size: 18px;
+    line-height: 140%;
+    letter-spacing: 0;
+  }
+
+  h5 {
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 140%;
+    letter-spacing: 0;
+  }
+}

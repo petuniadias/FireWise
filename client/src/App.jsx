@@ -1,12 +1,29 @@
+import { Routes, Route } from "react-router-dom";
+
+import MainLayout from "./layouts/MainLayout";
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import ForgotPassword from "./pages/ForgotPassword";
+import Game from "./pages/Game";
+import Shop from "./pages/Shop";
+import Profile from "./pages/Profile";
+import EmptyState from "./pages/EmptyState";
+
 function App() {
   return (
-    <div className="bg-slate-50 p-6">
-      <h1 className="text-3xl font-bold text-primary">Hello FireWise</h1>
-      <button className="mt-4 bg-primary hover:bg-primary-dark text-white px-4 py-2 rounded">
-        Click
-      </button>
-    </div>
-  )
+    <MainLayout>
+      <Routes>
+        <Route path="/" element={<Login />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/game" element={<Game />} />
+        <Route path="/shop" element={<Shop />} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="*" element={<EmptyState />} />
+      </Routes>
+    </MainLayout>
+  );
 }
 
-export default App
+export default App;
