@@ -4,7 +4,21 @@ export default (sequelize) => {
   const Property = sequelize.define(
     'Property',
     {
-      // TODO - HENRIQUE
+      id: {
+        type: DataTypes.INTEGER,
+        autoIncrement: true,
+        allowNull: false,
+        primaryKey: true,
+      },
+      user_id: {
+        type: DataTypes.UUID,
+        allowNull: false,
+        unique: true,
+        references: {
+          model: 'users',
+          key: 'id',
+        },
+      },
     },
     {
       tableName: 'properties',
@@ -12,6 +26,13 @@ export default (sequelize) => {
       underscored: true,
     }
   );
+
+  Property.associate = (models) => {
+    Property.belongsTo(models.User, {
+      foreignKey: 'user_id',
+      as: 'user',
+    });
+  };
 
   return Property;
 };
