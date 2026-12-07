@@ -1,8 +1,8 @@
 import { DataTypes } from 'sequelize';
 
 export default (sequelize) => {
-  return sequelize.define(
-    'Tag',
+  const User = sequelize.define(
+    'User',
     {
       id: {
         type: DataTypes.UUID,
@@ -33,6 +33,26 @@ export default (sequelize) => {
     {
       tableName: 'users',
       timestamps: true,
+      underscored: true,
     }
   );
+
+  User.associate = (models) => {
+    User.hasMany(models.RefreshToken, {
+      foreignKey: 'userId',
+      as: 'refreshTokens',
+    });
+    User.hasOne(models.Property, {
+      foreignKey: 'userId',
+      as: 'property',
+    });
+    User.belongsToMany(models.Badge, {
+      through: models.UserBadge,
+      foreignKey: 'userId',
+      otherKey: 'badgeId',
+      as: 'badges',
+    });
+  };
+  
+  return User;
 };
