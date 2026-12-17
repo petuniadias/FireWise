@@ -8,21 +8,29 @@ import Game from "./pages/Game";
 import Shop from "./pages/Shop";
 import Profile from "./pages/Profile";
 import EmptyState from "./pages/EmptyState";
+import { AuthProvider } from "./context/AuthContext";
+import ProtectedRoute from "./routes/ProtectedRoute";
 
 function App() {
   return (
-    <MainLayout>
-      <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
-        <Route path="/game" element={<Game />} />
-        <Route path="/shop" element={<Shop />} />
-        <Route path="/profile" element={<Profile />} />
-        <Route path="*" element={<EmptyState />} />
-      </Routes>
-    </MainLayout>
+    <AuthProvider>
+      <MainLayout>
+        <Routes>
+          <Route path="/" element={<Login />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+
+          <Route element={<ProtectedRoute />}>
+            <Route path="/game" element={<Game />} />
+            <Route path="/shop" element={<Shop />} />
+            <Route path="/profile" element={<Profile />} />
+          </Route>
+
+          <Route path="*" element={<EmptyState />} />
+        </Routes>
+      </MainLayout>
+    </AuthProvider>
   );
 }
 

@@ -1,14 +1,19 @@
-import Card from "../components/Card";
-import Button from "../components/Button";
-import ProgressBar from "../components/ProgressBar";
+import Card from "../components/ui/Card";
+import Button from "../components/ui/Button";
+import ProgressBar from "../components/ui/ProgressBar";
+import TerrainGrid from "../components/TerrainGrid";
+import Inventory from "../components/Inventory";
 
 import { Wind, Droplet, Sun } from "lucide-react";
 
 import { Link } from "react-router-dom";
 
+
 function Game() {
+
   return (
     <div className="w-full flex flex-col gap-6">
+      
       <Card className="flex flex-col gap-6">
         <ProgressBar value ={50}></ProgressBar>
         <div className="flex flex-col gap-3">
@@ -35,9 +40,14 @@ function Game() {
           </div>
         </div>
       </Card>
+
       <Link to="/shop">
         <Button variant="outlined">Store</Button>
       </Link>
+
+      <TerrainGrid />
+
+      <Inventory />
     </div>
   );
 }

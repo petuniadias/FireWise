@@ -1,21 +1,37 @@
-import Input from "../components/Input";
-import Button from "../components/Button";
-import Card from "../components/Card";
+import { users } from "../data/users"
 
-import { Link } from "react-router-dom";
+import Input from "../components/ui/Input";
+import Button from "../components/ui/Button";
+import Card from "../components/ui/Card";
+
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 import { validateLogin } from "../utils/auth";
+import { useAuth } from "../hooks/useAuth";
 
 function Login() {
+  const { login } = useAuth();
+  const navigate = useNavigate();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
 
   function handleSubmit(e) {
     e.preventDefault();
+
     const validationErrors = validateLogin({ email, password });
     setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) return;
+
+    if (email.trim() === users.email && password === users.password) {
+      const { password: _pw, ...safeUser } = users;
+      login(safeUser);
+      navigate("/game");
+    } else {
+      setErrors({ email: "Invalid email or password" });
+    }
   }
 
   return (

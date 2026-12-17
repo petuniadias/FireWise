@@ -1,22 +1,41 @@
-import Input from "../components/Input";
-import Button from "../components/Button";
-import Card from "../components/Card";
+import Input from "../components/ui/Input";
+import Button from "../components/ui/Button";
+import Card from "../components/ui/Card";
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 import { useState } from "react";
 
 import { validateSignUp } from "../utils/auth";
+import { registerUser } from "../lib/api";
 
 function Signup() {
+  const navigate = useNavigate();
+  const { login } = useAuth();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errors, setErrors] = useState({});
-
-  function handleSubmit(e) {
+  const [loading, setLoading] = useState(false);
+  
+  async function handleSubmit(e) {
     e.preventDefault();
-    const validationErrors = validateSignUp({ email, password, confirmPassword});
+
+    const validationErrors = validateSignUp({ email, password, confirmPassword });
     setErrors(validationErrors);
+    if (Object.keys(validationErrors).length > 0) return;
+
+    setLoading(true);
+    try {
+      const data = await registerUser({ email, password, confirmPassword });
+      login(data);
+      navigate("/");
+    } catch (err) {
+      setErrors({ form: err.message });
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -31,7 +50,6 @@ function Signup() {
         >
           Email
         </Input>
-        {errors.email && <p className="text-sm text-red-500">{errors.email}</p>}
 
         <Input 
           id="password" 
@@ -43,7 +61,6 @@ function Signup() {
         >
           Password
         </Input>
-        {errors.password && <p className="text-sm text-red-500">{errors.password}</p>}
 
         <Input 
           id="confirm-password" 
@@ -55,10 +72,10 @@ function Signup() {
         >
           Confirm Password
         </Input>
-        {errors.confirmPassword && <p className="text-sm text-red-500">{errors.confirmPassword}</p>}
+        {errors.form && <p className="text-sm text-red-500">{errors.form}</p>}
         
         <p className="self-end underline"><Link to="" className="underline">Forgot Password?</Link></p>
-        <Button>Sign Up</Button>
+        <Button disabled={loading}>Sign Up</Button>
         <p className="self-center text-gray-400">Already have an account? <Link to="/login" className="underline">Login</Link></p>
       </form>
     </Card>
