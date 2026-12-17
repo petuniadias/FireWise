@@ -1,9 +1,77 @@
 services:
-  server:
-    image: my-server:latest
+  gateway:
+    image: firewise-gateway:latest
+    ports:
+       - "3000:3000"
     environment:
       PORT: "3000"
-      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      AUTH_SERVICE_URL: http://auth-service:3001
+      CATALOG_SERVICE_URL: http://catalog-service:3002
+      GAME_SERVICE_URL: http://game-service:3003
+      PROGRESS_SERVICE_URL: http://progress-service:3004
+      CONTENT_SERVICE_URL: http://content-service:3005
+    networks:
+      - app-net
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: any
+
+  auth-service:
+    image: firewise-auth-service:latest
+    environment:
+      PORT: "3001"
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/firewise_auth
+    networks:
+      - app-net
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: any
+
+  catalog-service:
+    image: firewise-catalog-service:latest
+    environment:
+      PORT: "3002"
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/firewise_catalog
+    networks:
+      - app-net
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: any
+
+  game-service:
+    image: firewise-game-service:latest
+    environment:
+      PORT: "3003"
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/firewise_game
+      CATALOG_SERVICE_URL: http://catalog-service:3002
+      CONTENT_SERVICE_URL: http://content-service:3005
+    networks:
+      - app-net
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: any
+
+  progress-service:
+    image: firewise-progress-service:latest
+    environment:
+      PORT: "3004"
+      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/firewise_progress
+    networks:
+      - app-net
+    deploy:
+      replicas: 2
+      restart_policy:
+        condition: any
+
+  content-service:
+    image: firewise-content-service:latest
+    environment:
+      PORT: "3005"
+      MONGO_URL: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/firewise_content?authSource=admin
     networks:
       - app-net
     deploy:
@@ -26,9 +94,25 @@ services:
       restart_policy:
         condition: any
 
+  mongo:
+    image: mongo:7
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+      MONGO_INITDB_DATABASE: ${MONGO_DB}
+    volumes:
+      - mongodata:/data/db
+    networks:
+      - app-net
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: any
+
 networks:
   app-net:
     driver: overlay
 
 volumes:
   pgdata:
+  mongodata:
