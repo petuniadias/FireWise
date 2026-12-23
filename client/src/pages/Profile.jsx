@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowLeft } from "lucide-react";
 
 import Card from "../components/ui/Card";
@@ -27,6 +28,8 @@ function CharacterAvatar() {
 }
 
 function Profile() {
+  const navigate = useNavigate();
+
   const user = useAuthStore((s) => s.user);
   const updateProfile = useAuthStore((s) => s.updateProfile);
 
@@ -88,7 +91,12 @@ function Profile() {
       <Card>
         <div className="flex items-center gap-3 pb-3 justify-between">
           <h5>Badges</h5>
-          <Button variant="dark" fullWidth={false} RightIcon={ArrowRight}>
+          <Button
+            variant="dark"
+            fullWidth={false}
+            RightIcon={ArrowRight}
+            onClick={() => navigate("/badges")}
+          >
             See All
           </Button>
         </div>
