@@ -5,6 +5,7 @@ import Toggle from "../components/ui/Toggle";
 import Input from "../components/ui/Input";
 import { Tabs, TabList, Tab, TabPanel } from "../components/Tabs";
 import { ArrowRight, ArrowLeft } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
 const MOCK_USER = {
   name: "Zé Pedro",
@@ -19,6 +20,7 @@ const MOCK_USER = {
 };
 
 function Profile() {
+  const navigate = useNavigate();
 
   return (
     <div className="w-full flex flex-col gap-6">
@@ -32,7 +34,9 @@ function Profile() {
       <Card>
         <div className="flex items-center gap-3 pb-3 justify-between">
           <h5>Badges</h5>
-          <Button variant="dark" fullWidth={false} RightIcon={ArrowRight}>See All</Button>
+          <Button variant="dark" fullWidth={false} RightIcon={ArrowRight} onClick={() => navigate("/badges")}>
+            See All
+          </Button>
         </div>
 
         <hr />

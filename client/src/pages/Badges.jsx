@@ -3,17 +3,20 @@ import { ArrowLeft } from "lucide-react";
 import Button from "../components/ui/Button.jsx";
 import Card from "../components/ui/Card.jsx";
 
+const MAX_LEVEL = 10;
+
 const BADGES = Array.from({ length: 16 }, (_, index) => ({
   id: index,
   name: "Firefighter",
-  progress: "1 of 10",
+  image: "/fire.png",
+  level: 1,
 }));
 
 function Badges() {
   const navigate = useNavigate();
 
   return (
-    <Card className="w-full flex flex-col gap-3">
+    <Card className="w-full flex flex-col gap-6">
       <div className="flex items-center justify-between">
         <h5>Badges</h5>
         <Button
@@ -29,18 +32,35 @@ function Badges() {
 
       <hr />
 
-      <div className="grid grid-cols-4 gap-x-2 gap-y-4 pt-3">
-        {BADGES.map((badge) => (
-          <div key={badge.id} className="flex flex-col items-center text-center">
-            <img
-              className="h-12 w-12 object-contain"
-              src="/fire.png"
-              alt={`${badge.name} badge`}
-            />
-            <p className="text-xs">{badge.name}</p>
-            <p className="text-xs">{badge.progress}</p>
-          </div>
-        ))}
+      <div className="grid grid-cols-4 gap-4">
+        {BADGES.map((badge) => {
+          const progress = (badge.level / MAX_LEVEL) * 100;
+
+          return (
+            <div
+              key={badge.id}
+              className="flex flex-col items-center gap-3 border border-gray-200 px-3 py-5 text-center"
+            >
+              <img
+                className="h-16 w-16 object-contain"
+                src={badge.image}
+                alt={`${badge.name} badge`}
+              />
+
+              <div className="flex w-full flex-col items-center gap-2">
+                <p className="w-full truncate font-medium">{badge.name}</p>
+
+                <div className="h-1.5 w-full bg-gray-200">
+                  <div className="h-full bg-primary" style={{ width: `${progress}%` }} />
+                </div>
+
+                <p className="text-xs text-gray-500">
+                  Level {badge.level} of {MAX_LEVEL}
+                </p>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </Card>
   );
