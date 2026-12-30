@@ -13,20 +13,10 @@ export default (sequelize) => {
       property_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
-        unique: true,
-        references: {
-          model: 'properties',
-          key: 'id',
-        },
       },
       item_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
-        unique: true,
-        references: {
-          model: 'items',
-          key: 'id',
-        },
       },
       quantity: {
         type: DataTypes.INTEGER,
@@ -41,6 +31,17 @@ export default (sequelize) => {
       tableName: 'inventory_items',
       timestamps: true,
       underscored: true,
+      indexes: [
+        {
+          unique: true,
+          fields: ['property_id', 'item_id'],
+          name: 'inventory_items_property_id_item_id_unique',
+        },
+        {
+          fields: ['item_id'],
+          name: 'inventory_items_item_id_idx',
+        },
+      ],
     }
   );
 
@@ -49,11 +50,7 @@ export default (sequelize) => {
       foreignKey: 'property_id',
       as: 'property',
     });
-    InventoryItem.belongsTo(models.Item, {
-      foreignKey: 'item_id',
-      as: 'item',
-    });
   };
-  
+
   return InventoryItem;
 };

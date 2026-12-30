@@ -1,48 +1,38 @@
 export default {
-  async up (queryInterface, Sequelize) {
-    await queryInterface.createTable('inventory_items', {
+  async up(queryInterface, Sequelize) {
+    await queryInterface.createTable('terrain_blocks', {
       id: {
         type: Sequelize.INTEGER,
         autoIncrement: true,
         allowNull: false,
-        primaryKey: true, 
+        primaryKey: true,
       },
-
       property_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
-        unique: true,
         references: {
           model: 'properties',
           key: 'id',
         },
         onUpdate: 'CASCADE',
-        onDelete: 'CASCADE'
+        onDelete: 'CASCADE',
       },
-
       item_id: {
         type: Sequelize.INTEGER,
         allowNull: false,
-        unique: true,
-        references: {
-          model: 'items',
-          key: 'id',
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE'
       },
-
-      quantity: {
+      state: {
+        type: Sequelize.STRING,
+      },
+      fire_risk: {
         type: Sequelize.INTEGER,
-        defaultValue: 1,
+        allowNull: false,
       },
-
       created_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
       },
-
       updated_at: {
         type: Sequelize.DATE,
         allowNull: false,
@@ -50,21 +40,25 @@ export default {
       },
     });
 
-    await queryInterface('inventory_items', {
-      fields: ['quantity'],
+    await queryInterface.addConstraint('terrain_blocks', {
+      fields: ['fire_risk'],
       type: 'check',
       where: {
-        quantity: { [Sequelize.Op.gte]: 0},
+        fire_risk: { [Sequelize.Op.gte]: 0 },
       },
-      name: 'inventory_items_quantity_non_negative'
+      name: 'terrain_blocks_fire_risk_non_negative',
     });
 
-    await queryInterface.addIndex('inventory_items', ['items_id'], {
-      name: 'inventory_items_item_id_idx',
+    await queryInterface.addIndex('terrain_blocks', ['property_id'], {
+      name: 'terrain_blocks_property_id_idx',
+    });
+
+    await queryInterface.addIndex('terrain_blocks', ['item_id'], {
+      name: 'terrain_blocks_item_id_idx',
     });
   },
 
-  async down (queryInterface) {
-    await queryInterface.dropTable('inventory_items');
-  }
+  async down(queryInterface) {
+    await queryInterface.dropTable('terrain_blocks');
+  },
 };

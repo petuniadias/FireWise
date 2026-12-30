@@ -14,10 +14,6 @@ export default (sequelize) => {
         type: DataTypes.UUID,
         allowNull: false,
         unique: true,
-        references: {
-          model: 'users',
-          key: 'id',
-        },
       },
     },
     {
@@ -28,9 +24,19 @@ export default (sequelize) => {
   );
 
   Property.associate = (models) => {
-    Property.belongsTo(models.User, {
-      foreignKey: 'user_id',
-      as: 'user',
+    if (models.PropertyCondition) {
+      Property.hasMany(models.PropertyCondition, {
+        foreignKey: 'property_id',
+        as: 'conditions',
+      });
+    }
+    Property.hasMany(models.TerrainBlock, {
+      foreignKey: 'property_id',
+      as: 'terrainBlocks',
+    });
+    Property.hasMany(models.InventoryItem, {
+      foreignKey: 'property_id',
+      as: 'inventoryItems',
     });
   };
 

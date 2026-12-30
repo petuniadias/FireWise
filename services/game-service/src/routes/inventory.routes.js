@@ -1,11 +1,13 @@
-import { Router } from 'express';
-import InventoryController from '../controllers/inventory.controller.js';
+import { Router } from "express";
+import InventoryController from "../controllers/inventory.controller.js";
+import { ROLES, requireAuth, requireRole } from "../../../../shared/auth/index.js";
 
-const inventoryRouter = Router();
+const router = Router();
 
-inventoryRouter.get('/', InventoryController.getInventory);
-inventoryRouter.get('/:id', InventoryController.getInventory);
-inventoryRouter.post('/', InventoryController.getInventory);
-inventoryRouter.delete('/:id', InventoryController.getInventory);
+router.get("/", requireAuth, InventoryController.getInventory);
+router.get("/:id", requireAuth, InventoryController.getInventoryById);
+router.post("/", requireAuth, requireRole(ROLES.ADMIN), InventoryController.createInventory);
+router.put("/:id", requireAuth, requireRole(ROLES.ADMIN), InventoryController.updateInventory);
+router.delete("/:id", requireAuth, requireRole(ROLES.ADMIN), InventoryController.deleteInventory);
 
-export default inventoryRouter;
+export default router;

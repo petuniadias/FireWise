@@ -13,18 +13,10 @@ export default (sequelize) => {
       property_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
-        references: {
-          model: 'properties',
-          key: 'id',
-        },
       },
       item_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
-        references: {
-          model: 'items',
-          key: 'id',
-        },
       },
       state: {
         type: DataTypes.STRING,
@@ -42,6 +34,16 @@ export default (sequelize) => {
       tableName: 'terrain_blocks',
       timestamps: true,
       underscored: true,
+      indexes: [
+        {
+          fields: ['property_id'],
+          name: 'terrain_blocks_property_id_idx',
+        },
+        {
+          fields: ['item_id'],
+          name: 'terrain_blocks_item_id_idx',
+        },
+      ],
     }
   );
 
@@ -49,10 +51,6 @@ export default (sequelize) => {
     TerrainBlock.belongsTo(models.Property, {
       foreignKey: 'property_id',
       as: 'property',
-    });
-    TerrainBlock.belongsTo(models.Item, {
-      foreignKey: 'item_id',
-      as: 'item',
     });
   };
 
