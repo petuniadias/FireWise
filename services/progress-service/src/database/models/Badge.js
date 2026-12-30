@@ -22,6 +22,9 @@ export default (sequelize) => {
       level: {
         type: DataTypes.INTEGER,
         allowNull: false,
+        validate: {
+          min: 1,
+        },
       },
     },
     {
@@ -32,12 +35,12 @@ export default (sequelize) => {
   );
 
   Badge.associate = (models) => {
-    Badge.belongsToMany(models.User, {
-      through: models.UserBadge,
-      foreignKey: 'badge_id',
-      otherKey: 'user_id',
-      as: 'users',
-    });
+    if (models.UserBadge) {
+      Badge.hasMany(models.UserBadge, {
+        foreignKey: 'badge_id',
+        as: 'userBadges',
+      });
+    }
   };
 
   return Badge;

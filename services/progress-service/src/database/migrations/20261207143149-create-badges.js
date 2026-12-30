@@ -1,61 +1,48 @@
 export default {
-  async up (queryInterface, Sequelize) {
-    await queryInterface.createTable('users', {
+  async up(queryInterface, Sequelize) {
+    await queryInterface.createTable('badges', {
       id: {
-        type: Sequelize.UUID,
-        defaultValue: Sequelize.literal('gen_random_uuid()'),
+        type: Sequelize.INTEGER,
+        autoIncrement: true,
         allowNull: false,
         primaryKey: true,
       },
-
-      email: {
+      name: {
         type: Sequelize.STRING,
         allowNull: false,
         unique: true,
       },
-
-      password_hash: {
+      image: {
         type: Sequelize.STRING,
         allowNull: false,
       },
-
-      role: {
-        type: Sequelize.STRING,
-        allowNull: false,
-        defaultValue: 'player'
-      },
-
-      coins: {
+      level: {
         type: Sequelize.INTEGER,
         allowNull: false,
-        defaultValue: 0,
       },
-
       created_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
       },
-
       updated_at: {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
       },
-
     });
 
-    await queryInterface.addConstraint('users', {
-      fields: ['coins'],
+    await queryInterface.addConstraint('badges', {
+      fields: ['level'],
       type: 'check',
       where: {
-        coins: { [Sequelize.Op.gte]: 0 },
+        level: { [Sequelize.Op.gte]: 1 },
       },
-      name: 'users_coins_non_negative'
-    })
+      name: 'badges_level_positive',
+    });
   },
 
-  async down (queryInterface) {
-    await queryInterface.dropTable('users');
-  }
+  async down(queryInterface) {
+    await queryInterface.dropTable('badges');
+  },
 };

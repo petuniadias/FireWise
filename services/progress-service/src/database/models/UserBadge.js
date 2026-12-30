@@ -13,34 +13,35 @@ export default (sequelize) => {
       user_id: {
         type: DataTypes.UUID,
         allowNull: false,
-        unique: true,
-        references: {
-          model: 'users',
-          key: 'id',
-        },
       },
       badge_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
-        unique: true,
-        references: {
-          model: 'badges',
-          key: 'id',
-        },
       },
     },
     {
       tableName: 'user_badges',
       timestamps: true,
       underscored: true,
+      indexes: [
+        {
+          unique: true,
+          fields: ['user_id', 'badge_id'],
+          name: 'user_badges_user_id_badge_id_unique',
+        },
+        {
+          fields: ['user_id'],
+          name: 'user_badges_user_id_idx',
+        },
+        {
+          fields: ['badge_id'],
+          name: 'user_badges_badge_id_idx',
+        },
+      ],
     }
   );
 
   UserBadge.associate = (models) => {
-    UserBadge.belongsTo(models.User, {
-      foreignKey: 'user_id',
-      as: 'user',
-    });
     UserBadge.belongsTo(models.Badge, {
       foreignKey: 'badge_id',
       as: 'badge',

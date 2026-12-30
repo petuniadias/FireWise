@@ -1,12 +1,13 @@
-import { Router } from 'express';
-import BadgesController from '../controllers/badges.controller.js';
+import { ROLES, requireAuth, requireRole } from "../../../../shared/auth/index.js";
+import { Router } from "express";
+import BadgesController from "../controllers/badges.controller.js";
 
-const inventoryRouter = Router();
+const router = Router();
 
-inventoryRouter.get('/', BadgesController.getBadges);
-inventoryRouter.get('/:id', BadgesController.getBadgeById);
-inventoryRouter.post('/', BadgesController.getInventory);
-inventoryRouter.put('/', BadgesController.updateBadge);
-inventoryRouter.delete('/:id', BadgesController.deleteBadge);
+router.get("/", requireAuth, BadgesController.getBadges);
+router.get("/:id", requireAuth, BadgesController.getBadgeById);
+router.post("/", requireAuth, requireRole(ROLES.ADMIN), BadgesController.createBadge);
+router.put("/:id", requireAuth, requireRole(ROLES.ADMIN), BadgesController.updateBadge);
+router.delete("/:id", requireAuth, requireRole(ROLES.ADMIN), BadgesController.deleteBadge);
 
-export default inventoryRouter;
+export default router;
