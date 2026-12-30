@@ -1,22 +1,17 @@
+import { signToken } from "../utils/jwt.js";
 import { User } from "../database/models/index.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
 
 class AuthService {
-  static async register({ email, password, confirmPassword, role = 'player' } = {}) {
-    if (!email || !password || !confirmPassword) {
-      const err = new Error('Email, password, and confirmPassword are required.');
-      err.status = 400;
-      throw err;
-    }
-
-    if (password !== confirmPassword) {
-      const err = new Error('Passwords do not match.');
+  static async register({ email, password, role = 'player' } = {}) {
+    if (!email || !password) {
+      const err = new Error('Email and password are required.');
       err.status = 400;
       throw err;
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const existing = await User.findOne({where: { email: normalizedEmail }});
+    const existing = await User.findOne({ where: { email: normalizedEmail } });
 
     if (existing) {
       const err = new Error('E-mail already exists.');
@@ -36,7 +31,7 @@ class AuthService {
       email: user.email,
       role: user.role,
       coins: user.coins,
-    }
+    };
   }
 
   static async login({ email, password } = {}) {
@@ -67,6 +62,7 @@ class AuthService {
       email: user.email,
       role: user.role,
       coins: user.coins,
+      token: signToken({ sub: user.id, role: user.role }),
     }
   }
 

@@ -25,12 +25,6 @@ export default {
         defaultValue: 'player'
       },
 
-      coins: {
-        type: Sequelize.INTEGER,
-        allowNull: false,
-        defaultValue: 0,
-      },
-
       created_at: {
         type: Sequelize.DATE,
         allowNull: false,
@@ -41,18 +35,8 @@ export default {
         type: Sequelize.DATE,
         allowNull: false,
         defaultValue: Sequelize.fn('NOW'),
-      },
-
+      }
     });
-
-    await queryInterface.addConstraint('users', {
-      fields: ['coins'],
-      type: 'check',
-      where: {
-        coins: { [Sequelize.Op.gte]: 0 },
-      },
-      name: 'users_coins_non_negative'
-    })
   },
 
   async down (queryInterface) {
