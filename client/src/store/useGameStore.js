@@ -22,7 +22,7 @@ export const useGameStore = create((set, get) => ({
       const existing = state.inventory.find((i) => i.id === item.id);
       if (existing) {
         return {
-          inventory: state.inventory.map((i) => (String(i.id) === String(itemId) ? { ...i, quantity: i.quantity - 1 } : i))
+          inventory: state.inventory.map((i) => (i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i))
         };
       }
       return { inventory: [...state.inventory, { ...item, quantity: 1 }] };

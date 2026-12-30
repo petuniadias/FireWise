@@ -1,0 +1,218 @@
+{
+  "users": [
+    {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "email": "demo@firewise.pt",
+      "role": "player"
+    }
+  ],
+  "items": [
+    {
+      "id": 1,
+      "name": "Cork Oak",
+      "description": "Native tree with fire-resistant bark.",
+      "type": "vegetation",
+      "price": 50,
+      "purchasable": true,
+      "flammability": 2,
+      "fire_resistance": 8
+    },
+    {
+      "id": 2,
+      "name": "Strawberry Tree",
+      "description": "Native shrub that recovers well after a fire.",
+      "type": "vegetation",
+      "price": 30,
+      "purchasable": true,
+      "flammability": 3,
+      "fire_resistance": 6
+    },
+    {
+      "id": 3,
+      "name": "Eucalyptus",
+      "description": "Grows fast but burns easily.",
+      "type": "vegetation",
+      "price": 15,
+      "purchasable": true,
+      "flammability": 9,
+      "fire_resistance": 1
+    },
+    {
+      "id": 4,
+      "name": "Maritime Pine",
+      "description": "Resinous tree that spreads fire quickly.",
+      "type": "vegetation",
+      "price": 20,
+      "purchasable": true,
+      "flammability": 8,
+      "fire_resistance": 2
+    },
+    {
+      "id": 5,
+      "name": "Gravel Path",
+      "description": "Bare strip that slows ground fires.",
+      "type": "terrain",
+      "price": 40,
+      "purchasable": true,
+      "flammability": 0,
+      "fire_resistance": 9
+    },
+    {
+      "id": 6,
+      "name": "Firebreak",
+      "description": "Cleared strip that stops fire from spreading.",
+      "type": "terrain",
+      "price": 80,
+      "purchasable": true,
+      "flammability": 0,
+      "fire_resistance": 10
+    },
+    {
+      "id": 7,
+      "name": "Water Tank",
+      "description": "Water reserve for emergencies.",
+      "type": "defense",
+      "price": 120,
+      "purchasable": true,
+      "flammability": 0,
+      "fire_resistance": 10
+    },
+    {
+      "id": 8,
+      "name": "Brush Cutter",
+      "description": "Clears dry vegetation around the house.",
+      "type": "defense",
+      "price": 60,
+      "purchasable": true,
+      "flammability": 1,
+      "fire_resistance": 7
+    }
+  ],
+  "questions": [
+    {
+      "id": 1,
+      "text": "When is the best time to clear dry vegetation?",
+      "topic": "prevention",
+      "explanation": "Clearing before summer removes fuel before the high-risk season.",
+      "options": [
+        {
+          "text": "Before summer",
+          "is_correct": true
+        },
+        {
+          "text": "In August",
+          "is_correct": false
+        },
+        {
+          "text": "After a fire",
+          "is_correct": false
+        },
+        {
+          "text": "Never",
+          "is_correct": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "text": "Which tree resists fire best?",
+      "topic": "vegetation",
+      "explanation": "Cork oak bark insulates the tree from heat.",
+      "options": [
+        {
+          "text": "Eucalyptus",
+          "is_correct": false
+        },
+        {
+          "text": "Maritime pine",
+          "is_correct": false
+        },
+        {
+          "text": "Cork oak",
+          "is_correct": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "text": "What number do you call to report a fire in Portugal?",
+      "topic": "emergency",
+      "explanation": "112 is the European emergency number.",
+      "options": [
+        {
+          "text": "118",
+          "is_correct": false
+        },
+        {
+          "text": "112",
+          "is_correct": true
+        },
+        {
+          "text": "800",
+          "is_correct": false
+        }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": 1,
+      "description": "A neighbour wants to burn leftovers on a windy day.",
+      "options": [
+        {
+          "text": "Ask them to wait",
+          "outcome": "positive",
+          "message": "Good call: wind spreads fire quickly.",
+          "consequence": {
+            "coins": 10
+          }
+        },
+        {
+          "text": "Ignore it",
+          "outcome": "negative",
+          "message": "The fire got close to your land.",
+          "consequence": {
+            "fire_risk": 10
+          }
+        }
+      ]
+    }
+  ],
+  "badges": [
+    {
+      "id": 1,
+      "name": "Forest Guardian",
+      "image": "/favicon.svg",
+      "level": 1
+    }
+  ],
+  "user_badges": [
+    {
+      "id": 1,
+      "id_user": "11111111-1111-4111-8111-111111111111",
+      "id_badge": 1
+    }
+  ],
+  "properties": [
+    {
+      "id": 1,
+      "id_user": "11111111-1111-4111-8111-111111111111",
+      "coins": 500,
+      "fire_risk": 20
+    }
+  ],
+  "inventory_items": [
+    {
+      "id": 1,
+      "id_property": 1,
+      "id_item": 1,
+      "quantity": 2
+    },
+    {
+      "id": 2,
+      "id_property": 1,
+      "id_item": 6,
+      "quantity": 1
+    }
+  ]
+}
