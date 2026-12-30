@@ -10,6 +10,7 @@ import ForgotPassword from "./pages/ForgotPassword";
 import Game from "./pages/Game";
 import Shop from "./pages/Shop";
 import Profile from "./pages/Profile";
+import Badges from "./pages/Badges";
 import EmptyState from "./pages/EmptyState";
 
 import { useThemeStore } from "./store/useThemeStore";
@@ -33,6 +34,7 @@ function App() {
           <Route path="/game" element={<Game />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/badges" element={<Badges />} />
         </Route>
 
         <Route path="*" element={<EmptyState />} />
