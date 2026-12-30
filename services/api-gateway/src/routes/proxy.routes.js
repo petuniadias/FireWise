@@ -10,7 +10,14 @@ function serviceProxy(target, pathRewrite) {
     target,
     changeOrigin: true,
     proxyTimeout: env.proxyTimeoutMs,
-    ...(pathRewrite ? { pathRewrite } : {}),
+    ...(pathRewrite
+      ? {
+          pathRewrite:
+            typeof pathRewrite === "function"
+              ? (path, req) => pathRewrite(path, req)
+              : pathRewrite,
+        }
+      : {}),
     on: {
       error(err, req, res) {
         logger.error(
@@ -29,11 +36,31 @@ function serviceProxy(target, pathRewrite) {
 }
 
 const routeMappings = [
-  { path: "/api/auth", target: env.services.auth },
-  { path: "/api/catalog", target: env.services.catalog, rewrite: { "^/api/catalog": "" } },
-  { path: "/api/game", target: env.services.game, rewrite: { "^/api/game": "" } },
-  { path: "/api/progress", target: env.services.progress, rewrite: { "^/api/progress": "" } },
-  { path: "/api/content", target: env.services.content, rewrite: { "^/api/content": "/api" } },
+  {
+    path: "/api/auth",
+    target: env.services.auth,
+    rewrite: (path) => (path.startsWith("/api/") ? path : `/api/auth${path.startsWith("/") ? "" : "/"}${path}`),
+  },
+  {
+    path: "/api/catalog",
+    target: env.services.catalog,
+    rewrite: (path) => (path.startsWith("/api/") ? path : `/api${path.startsWith("/") ? "" : "/"}${path}`),
+  },
+  {
+    path: "/api/game",
+    target: env.services.game,
+    rewrite: (path) => (path.startsWith("/api/") ? path : `/api${path.startsWith("/") ? "" : "/"}${path}`),
+  },
+  {
+    path: "/api/progress",
+    target: env.services.progress,
+    rewrite: (path) => (path.startsWith("/api/") ? path : `/api${path.startsWith("/") ? "" : "/"}${path}`),
+  },
+  {
+    path: "/api/content",
+    target: env.services.content,
+    rewrite: (path) => (path.startsWith("/api/") ? path : `/api${path.startsWith("/") ? "" : "/"}${path}`),
+  },
 ];
 
 for (const { path, target, rewrite } of routeMappings) {
