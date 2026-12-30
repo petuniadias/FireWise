@@ -1,30 +1,11 @@
-import path from 'path';
-import { fileURLToPath } from 'url';
-import swaggerJsdoc from 'swagger-jsdoc';
+import { createRequire } from "node:module";
+import { createSwaggerSpec } from "../../../../shared/serializers/index.js";
+import { schemas } from "../serializers/index.js";
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const require = createRequire(import.meta.url);
 
-export function createSwaggerSpec({ title, description, serverUrl }) {
-  return swaggerJsdoc({
-    definition: {
-      openapi: '3.0.0',
-      info: {
-        title,
-        version: '1.0.0',
-        description,
-      },
-      servers: [{ url: serverUrl }],
-      components: {
-        securitySchemes: {
-          bearerAuth: {
-            type: 'http',
-            scheme: 'bearer',
-            bearerFormat: 'JWT',
-          },
-        },
-      },
-    },
-    apis: [path.resolve(__dirname, '../routes/*.js')],
-  });
-}
+export const swaggerSpec = createSwaggerSpec({
+  document: require("./openapi.json"),
+  schemas,
+  serverUrl: process.env.PUBLIC_URL || "http://localhost:3000/api/game",
+});

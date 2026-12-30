@@ -1,16 +1,18 @@
 import { logger } from "../middlewares/logger.js";
 import UserBadgesService from "../services/userBadges.service.js";
+import { userBadgeSerializer } from "../serializers/index.js";
+import { errorBody } from "../../../../shared/serializers/index.js";
 
 function handleError(req, res, error) {
   logger.error({ err: error, requestId: req.headers["x-request-id"] }, "UserBadges error");
   const status = error.status || (error.name?.startsWith("Sequelize") ? 400 : 500);
-  return res.status(status).json({ description: status === 500 ? "Internal server error" : error.message });
+  return res.status(status).json(errorBody(status === 500 ? "Internal server error" : error.message));
 }
 
 class UserBadgesController {
   static async getUserBadges(req, res) {
     try {
-      return res.status(200).json(await UserBadgesService.getUserBadges());
+      return res.status(200).json(userBadgeSerializer.serializeMany(await UserBadgesService.getUserBadges()));
     } catch (error) {
       return handleError(req, res, error);
     }
@@ -18,7 +20,7 @@ class UserBadgesController {
 
   static async getUserBadgeById(req, res) {
     try {
-      return res.status(200).json(await UserBadgesService.getUserBadgeById(req.params.id));
+      return res.status(200).json(userBadgeSerializer.serialize(await UserBadgesService.getUserBadgeById(req.params.id)));
     } catch (error) {
       return handleError(req, res, error);
     }
@@ -26,7 +28,8 @@ class UserBadgesController {
 
   static async createUserBadge(req, res) {
     try {
-      return res.status(201).json(await UserBadgesService.createUserBadge(req.body));
+      const created = await UserBadgesService.createUserBadge(userBadgeSerializer.parseCreate(req.body));
+      return res.status(201).json(userBadgeSerializer.serialize(created));
     } catch (error) {
       return handleError(req, res, error);
     }
@@ -34,7 +37,8 @@ class UserBadgesController {
 
   static async updateUserBadge(req, res) {
     try {
-      return res.status(200).json(await UserBadgesService.updateUserBadge(req.params.id, req.body));
+      const updated = await UserBadgesService.updateUserBadge(req.params.id, userBadgeSerializer.parseUpdate(req.body));
+      return res.status(200).json(userBadgeSerializer.serialize(updated));
     } catch (error) {
       return handleError(req, res, error);
     }

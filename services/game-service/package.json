@@ -19,7 +19,6 @@
     "pg-hstore": "^2.3.4",
     "pino": "^10.4.0",
     "sequelize": "^6.37.8",
-    "swagger-jsdoc": "^6.3.0",
     "swagger-ui-express": "^5.0.1"
   },
   "devDependencies": {

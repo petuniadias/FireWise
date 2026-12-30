@@ -33,6 +33,7 @@ class EventsService {
   static async deleteEvent(id) {
     const event = await Event.findByIdAndDelete(id);
     if (!event) throw notFound();
+    return true;
   }
 }
 

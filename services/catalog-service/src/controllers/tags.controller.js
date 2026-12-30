@@ -1,11 +1,12 @@
 import { logger } from "../middlewares/logger.js";
 import TagsService from "../services/tags.service.js";
+import { errorBody } from "../../../../shared/serializers/index.js";
 
 function handleError(res, error, fallbackMessage) {
   const status = error?.statusCode || error?.status || 500;
   return res
     .status(status)
-    .json({ description: error?.message || fallbackMessage });
+    .json(errorBody(error?.message || fallbackMessage));
 }
 
 class TagsController {
@@ -23,7 +24,7 @@ class TagsController {
     try {
       const tag = await TagsService.getTagById(req.params.id);
       if (!tag) {
-        return res.status(404).json({ description: "Tag not found." });
+        return res.status(404).json(errorBody("Tag not found."));
       }
       return res.status(200).json(tag);
     } catch (error) {
@@ -36,7 +37,7 @@ class TagsController {
     try {
       const name = req.body?.name?.trim();
       if (!name) {
-        return res.status(400).json({ description: "Tag name is required." });
+        return res.status(400).json(errorBody("Tag name is required."));
       }
 
       const tag = await TagsService.createTag({ name });
@@ -51,12 +52,12 @@ class TagsController {
     try {
       const name = req.body?.name?.trim();
       if (!name) {
-        return res.status(400).json({ description: "Tag name is required." });
+        return res.status(400).json(errorBody("Tag name is required."));
       }
 
       const tag = await TagsService.updateTag(req.params.id, { name });
       if (!tag) {
-        return res.status(404).json({ description: "Tag not found." });
+        return res.status(404).json(errorBody("Tag not found."));
       }
       return res.status(200).json(tag);
     } catch (error) {
@@ -69,7 +70,7 @@ class TagsController {
     try {
       const deleted = await TagsService.deleteTag(req.params.id);
       if (!deleted) {
-        return res.status(404).json({ description: "Tag not found." });
+        return res.status(404).json(errorBody("Tag not found."));
       }
       return res.status(200).json({ deleted: true, id: req.params.id });
     } catch (error) {

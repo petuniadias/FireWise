@@ -1,41 +1,47 @@
 import { logger } from "../middlewares/logger.js";
 import TerrainBlocksService from "../services/terrainBlocks.service.js";
+import { terrainBlockSerializer } from "../serializers/index.js";
+import { errorBody } from "../../../../shared/serializers/index.js";
 import { ROLES } from "../../../../shared/auth/index.js";
 
 class TerrainBlocksController {
   static async getTerrainBlocks(req, res) {
     try {
-      return res.status(200).json(await TerrainBlocksService.getTerrainBlocks(req.user.id, req.user.role === ROLES.ADMIN));
+      const found = await TerrainBlocksService.getTerrainBlocks(req.user.id, req.user.role === ROLES.ADMIN);
+      return res.status(200).json(terrainBlockSerializer.serializeMany(found));
     } catch (error) {
       logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Terrain blocks error");
-      return res.status(error.status || 500).json({ description: error.status ? error.message : "Internal server error" });
+      return res.status(error.status || 500).json(errorBody(error.status ? error.message : "Internal server error"));
     }
   }
 
   static async getTerrainBlockById(req, res) {
     try {
-      return res.status(200).json(await TerrainBlocksService.getTerrainBlockById(req.user.id, req.params.id, req.user.role === ROLES.ADMIN));
+      const found = await TerrainBlocksService.getTerrainBlockById(req.user.id, req.params.id, req.user.role === ROLES.ADMIN);
+      return res.status(200).json(terrainBlockSerializer.serialize(found));
     } catch (error) {
       logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Terrain blocks error");
-      return res.status(error.status || 500).json({ description: error.status ? error.message : "Internal server error" });
+      return res.status(error.status || 500).json(errorBody(error.status ? error.message : "Internal server error"));
     }
   }
 
   static async createTerrainBlock(req, res) {
     try {
-      return res.status(201).json(await TerrainBlocksService.createTerrainBlock(req.body));
+      const created = await TerrainBlocksService.createTerrainBlock(terrainBlockSerializer.parseCreate(req.body));
+      return res.status(201).json(terrainBlockSerializer.serialize(created));
     } catch (error) {
       logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Terrain blocks error");
-      return res.status(error.status || 500).json({ description: error.status ? error.message : "Internal server error" });
+      return res.status(error.status || 500).json(errorBody(error.status ? error.message : "Internal server error"));
     }
   }
 
   static async updateTerrainBlock(req, res) {
     try {
-      return res.status(200).json(await TerrainBlocksService.updateTerrainBlock(req.params.id, req.body));
+      const updated = await TerrainBlocksService.updateTerrainBlock(req.params.id, terrainBlockSerializer.parseUpdate(req.body));
+      return res.status(200).json(terrainBlockSerializer.serialize(updated));
     } catch (error) {
       logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Terrain blocks error");
-      return res.status(error.status || 500).json({ description: error.status ? error.message : "Internal server error" });
+      return res.status(error.status || 500).json(errorBody(error.status ? error.message : "Internal server error"));
     }
   }
 
@@ -45,7 +51,7 @@ class TerrainBlocksController {
       return res.status(204).send();
     } catch (error) {
       logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Terrain blocks error");
-      return res.status(error.status || 500).json({ description: error.status ? error.message : "Internal server error" });
+      return res.status(error.status || 500).json(errorBody(error.status ? error.message : "Internal server error"));
     }
   }
 }

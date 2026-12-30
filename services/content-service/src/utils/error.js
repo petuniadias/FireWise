@@ -1,3 +1,5 @@
+import { errorBody } from "../../../../shared/serializers/index.js";
+
 export function handleError(res, error, fallbackMessage) {
   const status =
     error?.name === "CastError"
@@ -6,5 +8,5 @@ export function handleError(res, error, fallbackMessage) {
 
   return res
     .status(status)
-    .json({ description: error?.message || fallbackMessage });
+    .json(errorBody(error?.message || fallbackMessage));
 }

@@ -1,12 +1,9 @@
-import { createRequire } from 'node:module';
 import express from 'express';
 import cors from 'cors';
 import routes from './routes/index.js';
 import swaggerUi from 'swagger-ui-express';
+import { swaggerSpec } from './docs/swagger.js';
 import { requestLogger } from "./middlewares/logger.js";
-
-const require = createRequire(import.meta.url);
-const swaggerSpec = require('./docs/openapi.json');
 
 const app = express();
 

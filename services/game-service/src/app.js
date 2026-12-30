@@ -1,7 +1,7 @@
 import express from 'express';
 import routes from './routes/index.js';
 import swaggerUi from 'swagger-ui-express';
-import { createSwaggerSpec } from './docs/swagger.js';
+import { swaggerSpec } from './docs/swagger.js';
 import { requestLogger } from "./middlewares/logger.js";
 
 const app = express();
@@ -14,12 +14,6 @@ app.get('/health', (req, res) => {
 });
 
 app.get('/favicon.ico', (req, res) => res.status(204).end());
-
-const swaggerSpec = createSwaggerSpec({
-  title: 'Game Service API',
-  description: 'Documentação OpenAPI do game-service',
-  serverUrl: process.env.PUBLIC_URL || 'http://localhost:3000/game',
-});
 
 app.use(['/api-docs', '/api/api-docs', '/api/auth/api-docs'], swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.get('/openapi.json', (_req, res) => res.json(swaggerSpec));

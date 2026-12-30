@@ -27,6 +27,7 @@ function serviceProxy(target, pathRewrite) {
         if (!res.headersSent) {
           res.status(502).json({
             error: "Upstream service unavailable",
+            message: "Upstream service unavailable",
             requestId: req.requestId,
           });
         }
