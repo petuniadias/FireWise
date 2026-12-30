@@ -1,45 +1,80 @@
+import { logger } from "../middlewares/logger.js";
+import TagsService from "../services/tags.service.js";
+
+function handleError(res, error, fallbackMessage) {
+  const status = error?.statusCode || error?.status || 500;
+  return res
+    .status(status)
+    .json({ description: error?.message || fallbackMessage });
+}
+
 class TagsController {
   static async getTags(req, res) {
     try {
-      console.log('no items');
-      return res.json([]);
+      const tags = await TagsService.getTags(req.query);
+      return res.status(200).json(tags);
     } catch (error) {
-      return res
-        .status(error.statusCode || 500)
-        .json({ description: error.message });
+      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
+      return handleError(res, error, "Failed to fetch tags.");
     }
   }
 
   static async getTagById(req, res) {
     try {
-      console.log('no items');
-      return res.json([]);
+      const tag = await TagsService.getTagById(req.params.id);
+      if (!tag) {
+        return res.status(404).json({ description: "Tag not found." });
+      }
+      return res.status(200).json(tag);
     } catch (error) {
-      return res
-        .status(error.statusCode || 500)
-        .json({ description: error.message });
+      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
+      return handleError(res, error, "Failed to fetch tag.");
     }
   }
 
   static async createTag(req, res) {
     try {
-      console.log('no items');
-      return res.json([]);
+      const name = req.body?.name?.trim();
+      if (!name) {
+        return res.status(400).json({ description: "Tag name is required." });
+      }
+
+      const tag = await TagsService.createTag({ name });
+      return res.status(201).json(tag);
     } catch (error) {
-      return res
-        .status(error.statusCode || 500)
-        .json({ description: error.message });
+      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
+      return handleError(res, error, "Failed to create tag.");
+    }
+  }
+
+  static async updateTag(req, res) {
+    try {
+      const name = req.body?.name?.trim();
+      if (!name) {
+        return res.status(400).json({ description: "Tag name is required." });
+      }
+
+      const tag = await TagsService.updateTag(req.params.id, { name });
+      if (!tag) {
+        return res.status(404).json({ description: "Tag not found." });
+      }
+      return res.status(200).json(tag);
+    } catch (error) {
+      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Update tag error");
+      return handleError(res, error, "Failed to update tag.");
     }
   }
 
   static async deleteTag(req, res) {
     try {
-      console.log('no items');
-      return res.json([]);
+      const deleted = await TagsService.deleteTag(req.params.id);
+      if (!deleted) {
+        return res.status(404).json({ description: "Tag not found." });
+      }
+      return res.status(200).json({ deleted: true, id: req.params.id });
     } catch (error) {
-      return res
-        .status(error.statusCode || 500)
-        .json({ description: error.message });
+      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
+      return handleError(res, error, "Failed to delete tag.");
     }
   }
 }

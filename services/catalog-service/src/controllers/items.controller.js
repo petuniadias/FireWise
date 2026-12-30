@@ -1,4 +1,9 @@
+import { logger } from "../middlewares/logger.js";
 import ItemsService from "../services/items.service.js";
+
+function getErrorStatus(error) {
+  return error?.statusCode || error?.status || 500;
+}
 
 class ItemsController {
   static async getItems(req, res) {
@@ -6,8 +11,9 @@ class ItemsController {
       const items = await ItemsService.getItems(req.query);
       return res.status(200).json(items);
     } catch (error) {
+      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
       return res
-        .status(error.status || 500)
+        .status(getErrorStatus(error))
         .json({ description: error.message || "Failed to fetch items." });
     }
   }
@@ -23,61 +29,51 @@ class ItemsController {
 
       return res.status(200).json(item);
     } catch (error) {
+      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
       return res
-        .status(error.status || 500)
+        .status(getErrorStatus(error))
         .json({ description: error.message || "Failed to fetch item." });
     }
   }
 
   static async createItem(req, res) {
     try {
-      const { title, description, date } = req.body;
-      const item = await ItemsService.createItem({
-        title,
-        description,
-        date: date ?? new Date(),
-      });
-
+      const { name, description, type, price } = req.body ?? {};
+      if (!name || !description || !type || price === undefined) {
+        return res.status(400).json({ description: "name, description, type and price are required." });
+      }
+      const item = await ItemsService.createItem(req.body);
       return res.status(201).json(item);
     } catch (error) {
-      return res
-        .status(error.status || 500)
-        .json({ description: error.message || "Failed to create item." });
+      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Create item error");
+      return res.status(getErrorStatus(error)).json({ description: "Failed to create item." });
     }
   }
 
   static async updateItem(req, res) {
     try {
-      const { id } = req.params;
-      const existing = await ItemsService.getItemById(id);
-
-      if (!existing) {
-        return res.status(404).json({ description: "Item not found." });
-      }
-
-      const updated = await ItemsService.updateItem(id, req.body);
+      const updated = await ItemsService.updateItem(req.params.id, req.body ?? {});
       return res.status(200).json(updated);
     } catch (error) {
-      return res
-        .status(error.status || 500)
-        .json({ description: error.message || "Failed to update item." });
+      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Update item error");
+      return res.status(getErrorStatus(error)).json({ description: "Failed to update item." });
     }
   }
 
   static async deleteItem(req, res) {
     try {
       const { id } = req.params;
-      const existing = await ItemsService.getItemById(id);
+      const deleted = await ItemsService.deleteItem(id);
 
-      if (!existing) {
+      if (!deleted) {
         return res.status(404).json({ description: "Item not found." });
       }
 
-      await ItemsService.deleteItem(id);
       return res.status(200).json({ deleted: true, id });
     } catch (error) {
+      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
       return res
-        .status(error.status || 500)
+        .status(getErrorStatus(error))
         .json({ description: error.message || "Failed to delete item." });
     }
   }

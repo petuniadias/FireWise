@@ -1,41 +1,72 @@
-const fs = require('fs');
-const path = require('path');
-const Sequelize = require('sequelize');
-const process = require('process');
+import fs from "fs";
+import path from "path";
+import { fileURLToPath, pathToFileURL } from "url";
+import { createRequire } from "module";
+import Sequelize from "sequelize";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const require = createRequire(import.meta.url);
+
 const basename = path.basename(__filename);
-const env = process.env.NODE_ENV || 'development';
-const config = require(__dirname + '/../config/config.json')[env];
+const env = process.env.NODE_ENV || "development";
+
+const configModule = await import(
+  pathToFileURL(path.join(__dirname, "..", "config", "config.js")).href
+);
+const configMap = configModule.default || {};
+const cfg = configMap[env] || configMap.development || {};
+
+const sequelize = process.env.DATABASE_URL
+  ? new Sequelize(process.env.DATABASE_URL, {
+      dialect: cfg.dialect || "postgres",
+      logging: false,
+    })
+  : new Sequelize(
+      process.env.POSTGRES_DB || cfg.database,
+      process.env.POSTGRES_USER || cfg.username,
+      process.env.POSTGRES_PASSWORD || cfg.password,
+      {
+        host: process.env.DB_HOST || cfg.host || "localhost",
+        port: Number(process.env.DB_PORT || cfg.port || 5432),
+        dialect: cfg.dialect || "postgres",
+        logging: false,
+      }
+    );
+
 const db = {};
 
-let sequelize;
-if (config.use_env_variable) {
-  sequelize = new Sequelize(process.env[config.use_env_variable], config);
-} else {
-  sequelize = new Sequelize(config.database, config.username, config.password, config);
+for (const file of fs.readdirSync(__dirname)) {
+  if (
+    file.startsWith(".") ||
+    file === basename ||
+    !file.endsWith(".js") ||
+    file.endsWith(".test.js")
+  ) {
+    continue;
+  }
+
+  const mod = await import(pathToFileURL(path.join(__dirname, file)).href);
+  const defineModel = mod?.default ?? mod;
+  if (typeof defineModel !== "function") {
+    continue;
+  }
+
+  const model = defineModel(sequelize, Sequelize.DataTypes);
+  if (model?.name) {
+    db[model.name] = model;
+  }
 }
 
-fs
-  .readdirSync(__dirname)
-  .filter(file => {
-    return (
-      file.indexOf('.') !== 0 &&
-      file !== basename &&
-      file.slice(-3) === '.js' &&
-      file.indexOf('.test.js') === -1
-    );
-  })
-  .forEach(file => {
-    const model = require(path.join(__dirname, file))(sequelize, Sequelize.DataTypes);
-    db[model.name] = model;
-  });
-
-Object.keys(db).forEach(modelName => {
-  if (db[modelName].associate) {
-    db[modelName].associate(db);
+for (const model of Object.values(db)) {
+  if (typeof model.associate === "function") {
+    model.associate(db);
   }
-});
+}
 
 db.sequelize = sequelize;
 db.Sequelize = Sequelize;
 
-module.exports = db;
+export const Item = db.Item;
+export { sequelize, Sequelize };
+export default db;

@@ -1,6 +1,6 @@
 import { createSchema } from 'graphql-yoga';
 
-import * as catalogService from '../services/items.service.js';
+import ItemsService from '../services/items.service.js';
 
 export const schema = createSchema({
   typeDefs: `
@@ -20,10 +20,10 @@ export const schema = createSchema({
   resolvers: {
     Query: {
       items: async () => {
-        return await catalogService.getAllItems();
+        return await ItemsService.getItems();
       },
       item: async (_, { id }) => {
-        return await catalogService.getItemById(id);
+        return await ItemsService.getItemById(id);
       },
     },
   },
