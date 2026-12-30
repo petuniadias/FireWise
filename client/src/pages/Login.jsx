@@ -1,5 +1,3 @@
-import { users } from "../data/users"
-
 import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
@@ -8,29 +6,29 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 
 import { validateLogin } from "../utils/auth";
-import { useAuth } from "../hooks/useAuth";
+import { useAuthStore } from "../store/useAuthStore";
 
 function Login() {
-  const { login } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [errors, setErrors] = useState({});
 
-  function handleSubmit(e) {
-    e.preventDefault();
+  const login = useAuthStore((s) => s.login);
+  const loading = useAuthStore((s) => s.loading);
 
+  async function handleSubmit(e) {
+    e.preventDefault();
     const validationErrors = validateLogin({ email, password });
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
 
-    if (email.trim() === users.email && password === users.password) {
-      const { password: _pw, ...safeUser } = users;
-      login(safeUser);
+    try {
+      await login({ email: email.trim(), password });
       navigate("/game");
-    } else {
-      setErrors({ email: "Invalid email or password" });
+    } catch (err) {
+      setErrors({ form: err.message });
     }
   }
 
@@ -49,21 +47,25 @@ function Login() {
         </Input>
         {errors.email && <p className="text-sm text-red-500">{errors.email}</p>}
 
-        <Input 
-          id="password" 
-          type="password" 
+        <Input
+          id="password"
+          type="password"
           passwordToggle
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          error={errors.email}
+          error={errors.password}
         >
           Password
         </Input>
         {errors.password && <p className="text-sm text-red-500">{errors.password}</p>}
 
-        <p className="self-end underline"><Link to="/forgot-password" className="underline">Forgot Password?</Link></p>
+        {errors.form && <p className="text-sm text-red-500">{errors.form}</p>}
 
-        <Button>Log in</Button>
+        <p className="self-end underline">
+          <Link to="/forgot-password" className="underline">Forgot Password?</Link>
+        </p>
+
+        <Button type="submit" disabled={loading}>{loading ? "Logging in..." : "Log in"}</Button>
 
         <p className="self-center text-center text-gray-400">Don't have an account? <Link to="/signup" className="underline">Sign up</Link></p>
       </form>

@@ -1,11 +1,16 @@
 import Button from "./ui/Button";
-import { Gamepad2, User, LogOut } from "lucide-react"
+import { Gamepad2, User, LogOut } from "lucide-react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useAuth } from "../hooks/useAuth";
+import { useAuthStore } from "../store/useAuthStore";
+
+const NAV_ITEMS = [
+  { to: "/game", label: "Game", Icon: Gamepad2 },
+  { to: "/profile", label: "Profile", Icon: User },
+];
 
 function Sidebar({ onNavigate }) {
   const { pathname } = useLocation();
-  const { logout } = useAuth();
+  const logout = useAuthStore((s) => s.logout);
   const navigate = useNavigate();
 
   function handleLogout() {
@@ -14,19 +19,33 @@ function Sidebar({ onNavigate }) {
     navigate("/login", { replace: true });
   }
 
-  return(
-    <div className="bg-white flex flex-col justify-between gap-3 p-8 h-full">
-      <div className="flex flex-col gap-3">
-        <Link to="/game" className="block" onClick={onNavigate}>
-          <Button LeftIcon={Gamepad2} variant={pathname === "/game" ? undefined : "outlined"}>Game</Button>
-        </Link>
-        <Link to="/profile" className="block" onClick={onNavigate}>
-          <Button LeftIcon={User} variant={pathname === "/profile" ? undefined : "outlined"}>Profile</Button>
-        </Link>
-      </div>
+  return (
+    <aside
+      aria-label="Sidebar"
+      className="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100 border-r border-neutral-200 dark:border-neutral-800 flex flex-col justify-between gap-3 p-8 h-full"
+    >
+      <nav className="flex flex-col gap-3">
+        {NAV_ITEMS.map(({ to, label, Icon }) => (
+          <Link key={to} to={to} className="block" onClick={onNavigate}>
+            <Button
+              LeftIcon={Icon}
+              variant={pathname === to ? undefined : "outlined"}
+            >
+              {label}
+            </Button>
+          </Link>
+        ))}
+      </nav>
 
-      <Button LeftIcon={LogOut} variant="danger" onClick={handleLogout}>Logout</Button>
-    </div>
+      <Button
+        type="button"
+        LeftIcon={LogOut}
+        variant="danger"
+        onClick={handleLogout}
+      >
+        Logout
+      </Button>
+    </aside>
   );
 }
 

@@ -3,38 +3,33 @@ import Button from "../components/ui/Button";
 import Card from "../components/ui/Card";
 
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../hooks/useAuth";
 import { useState } from "react";
 
 import { validateSignUp } from "../utils/auth";
-import { registerUser } from "../lib/api";
+import { useAuthStore } from "../store/useAuthStore";
 
 function Signup() {
   const navigate = useNavigate();
-  const { login } = useAuth();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [errors, setErrors] = useState({});
-  const [loading, setLoading] = useState(false);
-  
+
+  const signup = useAuthStore((s) => s.signup);
+  const loading = useAuthStore((s) => s.loading);
+
   async function handleSubmit(e) {
     e.preventDefault();
-
     const validationErrors = validateSignUp({ email, password, confirmPassword });
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
 
-    setLoading(true);
     try {
-      const data = await registerUser({ email, password, confirmPassword });
-      login(data);
+      await signup({ email: email.trim(), password });
       navigate("/");
     } catch (err) {
       setErrors({ form: err.message });
-    } finally {
-      setLoading(false);
     }
   }
 
@@ -73,9 +68,8 @@ function Signup() {
           Confirm Password
         </Input>
         {errors.form && <p className="text-sm text-red-500">{errors.form}</p>}
-        
-        <p className="self-end underline"><Link to="" className="underline">Forgot Password?</Link></p>
-        <Button disabled={loading}>Sign Up</Button>
+  
+        <Button type="submit" disabled={loading}>Sign Up</Button>
         <p className="self-center text-gray-400">Already have an account? <Link to="/login" className="underline">Login</Link></p>
       </form>
     </Card>

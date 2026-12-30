@@ -1,6 +1,9 @@
+import { useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 
 import MainLayout from "./layouts/MainLayout";
+import ProtectedRoute from "./routes/ProtectedRoute";
+
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -8,29 +11,33 @@ import Game from "./pages/Game";
 import Shop from "./pages/Shop";
 import Profile from "./pages/Profile";
 import EmptyState from "./pages/EmptyState";
-import { AuthProvider } from "./context/AuthContext";
-import ProtectedRoute from "./routes/ProtectedRoute";
+
+import { useThemeStore } from "./store/useThemeStore";
 
 function App() {
+  const dark = useThemeStore((s) => s.dark);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", dark);
+  }, [dark]);
+
   return (
-    <AuthProvider>
-      <MainLayout>
-        <Routes>
-          <Route path="/" element={<Login />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/forgot-password" element={<ForgotPassword />} />
+    <MainLayout>
+      <Routes>
+        <Route path="/" element={<Login />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
 
-          <Route element={<ProtectedRoute />}>
-            <Route path="/game" element={<Game />} />
-            <Route path="/shop" element={<Shop />} />
-            <Route path="/profile" element={<Profile />} />
-          </Route>
+        <Route element={<ProtectedRoute />}>
+          <Route path="/game" element={<Game />} />
+          <Route path="/shop" element={<Shop />} />
+          <Route path="/profile" element={<Profile />} />
+        </Route>
 
-          <Route path="*" element={<EmptyState />} />
-        </Routes>
-      </MainLayout>
-    </AuthProvider>
+        <Route path="*" element={<EmptyState />} />
+      </Routes>
+    </MainLayout>
   );
 }
 

@@ -1,11 +1,14 @@
-import { items } from "../data/items";
-import { users } from "../data/users";
+import {
+  mockData,
+  offlineLogin,
+  offlineRegister,
+  runWithFallback,
+} from "./offlineFallback";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
-const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === "true";
 const USER_KEY = "user";
 
-const storage = {
+export const storage = {
   getUser() {
     try {
       return JSON.parse(localStorage.getItem(USER_KEY));
@@ -15,6 +18,9 @@ const storage = {
   },
   setUser(user) {
     localStorage.setItem(USER_KEY, JSON.stringify(user));
+  },
+  clearUser() {
+    localStorage.removeItem(USER_KEY);
   },
 };
 
@@ -31,19 +37,34 @@ export async function request(endpoint, { body, headers, ...options } = {}) {
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-  if (!res.ok) throw new Error(`Request failed (${res.status})`);
-  return res.status === 204 ? null : res.json();
+  const data = res.status === 204 ? null : await res.json().catch(() => null);
+
+  if (!res.ok) {
+    throw new Error(data?.message || `Request failed (${res.status})`);
+  }
+  return data;
 }
 
-const withMocks = (mockData, endpoint) => () =>
-  USE_MOCKS ? Promise.resolve(mockData) : request(endpoint);
+const fromApi = (mockValue, endpoint, options) =>
+  runWithFallback(() => mockValue, () => request(endpoint, options));
 
-export function registerUser(credentials) {
-  return request("/api/auth/register", {
-    method: "POST",
-    body: credentials,
-  });
-}
+export const loginUser = (payload) =>
+  runWithFallback(
+    () => offlineLogin(payload),
+    () => request("/api/auth/login", { method: "POST", body: payload })
+  );
 
-export const getItems = withMocks(items, "/api/catalog/items");
-export const getUsers = withMocks(users, "/api/users");
+export const registerUser = (payload) =>
+  runWithFallback(
+    () => offlineRegister(payload),
+    () => request("/api/auth/register", { method: "POST", body: payload })
+  );
+
+export const fetchStaticDb = async () => mockData.db;
+export const getItems = () => fromApi(mockData.items, "/api/catalog/items");
+export const getUsers = () => fromApi(mockData.users, "/api/users");
+export const getCatalogItems = (params = "") =>
+  fromApi(mockData.items, `/api/catalog/items${params}`);
+export const getQuestions = () =>
+  fromApi(mockData.questions, "/api/content/questions");
+export const getEvents = () => fromApi(mockData.events, "/api/content/events");

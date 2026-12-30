@@ -1,43 +1,44 @@
+import { useMemo } from "react";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import ProgressBar from "../components/ui/ProgressBar";
 import TerrainGrid from "../components/TerrainGrid";
 import Inventory from "../components/Inventory";
+import { calculateGridFireRisk, applyFireThreshold } from "../utils/fireRisk";
 
-import { Wind, Droplet, Sun } from "lucide-react";
-
+import { WEATHER_METRICS } from "../constants/game.js";
 import { Link } from "react-router-dom";
 
+import { useGameStore } from "../store/useGameStore";
 
 function Game() {
+  const weather = useGameStore((s) => s.weather);
+  const blocks = useGameStore((s) => s.blocks);
+
+  const { totalFireRisk, gameBlocks } = useMemo(() => {
+    const risk = calculateGridFireRisk(blocks, weather);
+    return {
+      totalFireRisk: risk,
+      gameBlocks: applyFireThreshold(blocks, risk),
+    };
+  }, [blocks, weather]);
 
   return (
     <div className="w-full flex flex-col gap-6">
-      
       <Card className="flex flex-col gap-6">
-        <ProgressBar value ={50}></ProgressBar>
+        <ProgressBar value={totalFireRisk} />
         <div className="flex flex-col gap-3">
-          <div className="flex justify-between">
-            <div className="flex items-center gap-3">
-              <Droplet></Droplet>
-              <div>Humidity</div>
+          {WEATHER_METRICS.map(({ key, label, unit, Icon }) => (
+            <div key={key} className="flex justify-between">
+              <div className="flex items-center gap-3">
+                <Icon />
+                <div>{label}</div>
+              </div>
+              <div>
+                {weather[key]} {unit}
+              </div>
             </div>
-            <div>35%</div>
-          </div>
-          <div className="flex justify-between">
-            <div className="flex items-center gap-3">
-              <Wind></Wind>
-              <div>Wind</div>
-            </div>
-            <div>15 km/h</div>
-          </div>
-          <div className="flex justify-between">
-            <div className="flex items-center gap-3"> 
-              <Sun></Sun>
-              <div>Temperature</div>
-            </div>
-            <div>20 ºC</div>
-          </div>
+          ))}
         </div>
       </Card>
 
@@ -45,7 +46,7 @@ function Game() {
         <Button variant="outlined">Store</Button>
       </Link>
 
-      <TerrainGrid />
+      <TerrainGrid blocks={gameBlocks} cols={5} />
 
       <Inventory />
     </div>

@@ -1,12 +1,36 @@
 @import "tailwindcss";
 
-@theme {
-  --color-primary: var(--color-green-600);
-  --color-primary-dark: var(--color-green-700);
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --primary: var(--color-green-600);
+  --primary-dark: var(--color-green-700);
+  --surface: var(--color-white);
+  --ink: var(--color-neutral-900);
+}
+
+:root.dark,
+.dark {
+  color-scheme: dark;
+  --primary: var(--color-green-400);
+  --primary-dark: var(--color-green-500);
+  --surface: var(--color-neutral-950);
+  --ink: var(--color-neutral-50);
+}
+
+@theme inline {
+  --color-primary: var(--primary);
+  --color-primary-dark: var(--primary-dark);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
 }
 
 @layer base {
+  html,
   body {
+    background-color: var(--surface);
+    color: var(--ink);
     font-family: "Roboto", sans-serif;
     font-weight: 400;
     font-size: 14px;
@@ -14,38 +38,17 @@
     letter-spacing: 0;
   }
 
-  h1 {
-    font-weight: 500;
-    font-size: 28px;
-    line-height: 140%;
-    letter-spacing: 0;
+  button,
+  input,
+  textarea,
+  select {
+    color: inherit;
+    font: inherit;
   }
 
-  h2 {
-    font-weight: 500;
-    font-size: 24px;
-    line-height: 140%;
-    letter-spacing: 0;
-  }
-
-  h3 {
-    font-weight: 500;
-    font-size: 20px;
-    line-height: 140%;
-    letter-spacing: 0;
-  }
-
-  h4 {
-    font-weight: 500;
-    font-size: 18px;
-    line-height: 140%;
-    letter-spacing: 0;
-  }
-
-  h5 {
-    font-weight: 500;
-    font-size: 16px;
-    line-height: 140%;
-    letter-spacing: 0;
-  }
+  h1 { font-weight: 500; font-size: 28px; line-height: 140%; letter-spacing: 0; }
+  h2 { font-weight: 500; font-size: 24px; line-height: 140%; letter-spacing: 0; }
+  h3 { font-weight: 500; font-size: 20px; line-height: 140%; letter-spacing: 0; }
+  h4 { font-weight: 500; font-size: 18px; line-height: 140%; letter-spacing: 0; }
+  h5 { font-weight: 500; font-size: 16px; line-height: 140%; letter-spacing: 0; }
 }

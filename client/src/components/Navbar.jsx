@@ -1,40 +1,42 @@
 import { Menu, Trees } from "lucide-react";
-import { useToggle } from "../hooks/useToggle";
-import { useAuth } from "../hooks/useAuth";
 import { useLocation } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useToggle } from "../hooks/useToggle";
+import { useAuthStore } from "../store/useAuthStore";
+import { useProgressStore } from "../store/useProgressStore";
+import { AUTH_PATHS } from "../constants/navigation";
 
 import Sidebar from "./Sidebar";
 import Modal from "./ui/Modal";
 import Questions from "./Questions";
 
-const AUTH_PATHS = ["/", "/login", "/signup", "/forgot-password"];
-
 function Navbar() {
   const { value: isOpen, setValue: setIsOpen, toggle: toggleMenu } = useToggle(false);
   const { pathname } = useLocation();
-  const { isLoggedIn } = useAuth();
+  const user = useAuthStore((s) => s.user);
+  const coins = useProgressStore((s) => s.coins);
   const [isQuestionsOpen, setIsQuestionsOpen] = useState(false);
+
+  const showUserUI = Boolean(user) && !AUTH_PATHS.includes(pathname);
+  const isDrawerOpen = showUserUI && isOpen;
+  const navBorderClass = !isDrawerOpen ? "border-b border-b-gray-300" : "md:border-b md:border-b-gray-300";
+
+  const closeMenu = () => setIsOpen(false);
   const closeQuestions = () => setIsQuestionsOpen(false);
 
-  const showUserUI = isLoggedIn && !AUTH_PATHS.includes(pathname);
-
-  useEffect(() => {
-    if (!showUserUI && isOpen) {
-      toggleMenu();
-    }
-  }, [showUserUI, isOpen, toggleMenu]);
-
   return (
-    <header className="relative z-2">
-      <nav 
-        className={`${
-          isOpen ? "" : "border-b border-b-gray-300"
-        } md:border-b md:border-b-gray-300 flex justify-between px-8 py-3 w-full`}
-      >
+    <header className="relative z-20">
+      <nav className={`${navBorderClass} flex justify-between px-8 py-3 w-full`}>
         <div className="flex items-center gap-6">
           {showUserUI && (
-            <Menu className="md:hidden" onClick={toggleMenu}/>
+            <button
+              type="button"
+              aria-label="Toggle navigation menu"
+              className="md:hidden cursor-pointer"
+              onClick={toggleMenu}
+            >
+              <Menu />
+            </button>
           )}
 
           <div className="flex items-center gap-3">
@@ -47,23 +49,19 @@ function Navbar() {
 
         {showUserUI && (
           <button
-            type="button" 
+            type="button"
             className="flex items-center gap-2 cursor-pointer"
             onClick={() => setIsQuestionsOpen(true)}
           >
-            <img src="/coin.png" alt="" />
-            <p>2000</p>
+            <img src="/coin.png" alt="coins" />
+            <p>{coins}</p>
           </button>
         )}
-
       </nav>
-      {showUserUI && (
-        <div
-          className={`${
-            isOpen ? "block" : "hidden"
-          } fixed inset-0 top-16 overflow-y-auto md:hidden`}
-        >
-          <Sidebar onNavigate={() => setIsOpen(false)} />
+
+      {isDrawerOpen && (
+        <div className="fixed inset-0 top-16 overflow-y-auto md:hidden">
+          <Sidebar onNavigate={closeMenu} />
         </div>
       )}
 
@@ -72,10 +70,8 @@ function Navbar() {
           <Questions onClose={closeQuestions} />
         </Modal>
       )}
-
     </header>
-
-  )
+  );
 }
 
 export default Navbar;
