@@ -1,12 +1,13 @@
+import { ROLES, requireAuth, requireRole } from "../../../../shared/auth/index.js";
 import { Router } from 'express';
 import QuestionsController from '../controllers/questions.controller.js'
 
 const questionsRouter = Router();
 
-questionsRouter.get('/', QuestionsController.getQuestions);
-questionsRouter.get('/:id', QuestionsController.getQuestionById);
-questionsRouter.post('/', QuestionsController.createQuestion);
-questionsRouter.put('/:id', QuestionsController.updateQuestions);
-questionsRouter.delete('/:id', QuestionsController.deleteQuestion);
+questionsRouter.get('/', requireAuth, QuestionsController.getQuestions);
+questionsRouter.get('/:id', requireAuth, QuestionsController.getQuestionById);
+questionsRouter.post('/', requireAuth, requireRole(ROLES.ADMIN), QuestionsController.createQuestion);
+questionsRouter.put('/:id', requireAuth, requireRole(ROLES.ADMIN), QuestionsController.updateQuestion);
+questionsRouter.delete('/:id', requireAuth, requireRole(ROLES.ADMIN), QuestionsController.deleteQuestion);
 
 export default questionsRouter;

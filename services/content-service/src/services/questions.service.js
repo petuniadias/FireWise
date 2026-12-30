@@ -1,4 +1,4 @@
-import { Question } from '../models/question.js';
+import { Question } from '../database/models/Question.js';
 
 const notFound = () => {
   const error = new Error('Question not found');

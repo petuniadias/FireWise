@@ -1,3 +1,4 @@
+import { logger } from "../middlewares/logger.js";
 import QuestionsService from "../services/questions.service.js";
 
 class QuestionsController {
@@ -6,6 +7,7 @@ class QuestionsController {
       const questions = await QuestionsService.getQuestions(req.query);
       return res.status(200).json(questions);
     } catch (error) {
+      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
       return res
         .status(error.statusCode || 500)
         .json({ description: error.message || "Failed to fetch questions." });
@@ -23,6 +25,7 @@ class QuestionsController {
 
       return res.status(200).json(question);
     } catch (error) {
+      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
       return res
         .status(error.statusCode || 500)
         .json({ description: error.message || "Failed to fetch question." });
@@ -34,6 +37,7 @@ class QuestionsController {
       const question = await QuestionsService.createQuestion(req.body);
       return res.status(201).json(question);
     } catch (error) {
+      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
       return res
         .status(error.statusCode || 500)
         .json({ description: error.message || "Failed to create question." });
@@ -46,6 +50,7 @@ class QuestionsController {
       const question = await QuestionsService.updateQuestion(id, req.body);
       return res.status(200).json(question);
     } catch (error) {
+      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
       return res
         .status(error.statusCode || 500)
         .json({ description: error.message || "Failed to update question." });
@@ -58,6 +63,7 @@ class QuestionsController {
       const result = await QuestionsService.deleteQuestion(id);
       return res.status(200).json(result);
     } catch (error) {
+      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
       return res
         .status(error.statusCode || 500)
         .json({ description: error.message || "Failed to delete question." });
