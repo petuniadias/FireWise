@@ -1,11 +1,11 @@
 import { create } from "zustand";
 import {
   fetchStaticDb,
+  getCatalogItems,
   getInventory,
-  getProperties,
   getTerrainBlocks,
-  updateTerrainBlock,
 } from "../lib/api";
+import { getItemFireRisk } from "../utils/fireRisk";
 import {
   TOTAL_BLOCKS,
   DEFAULT_WEATHER,
@@ -30,20 +30,39 @@ const extractList = (data, key) => {
   return [];
 };
 
-const normalizeInventoryItem = (i) => ({
-  id: i.id ?? i.id_item,
-  name: i.name ?? i.item?.name ?? "Item",
-  image: i.image ?? i.item?.image ?? DEFAULT_ITEM_IMAGE,
-  quantity: i.quantity ?? 1,
-  fire_risk: i.fire_risk ?? 0,
-});
+// The game API only knows item ids: names and stats come from the catalog.
+const describeItem = (itemId, catalog) => {
+  const item = catalog.find((i) => String(i.id) === String(itemId));
+  return {
+    id: itemId,
+    name: item?.name ?? "Item",
+    image: item?.image ?? DEFAULT_ITEM_IMAGE,
+    fire_risk: getItemFireRisk(item),
+  };
+};
+
+// The board always has TOTAL_BLOCKS positions; saved blocks fill the first ones.
+const buildBoard = (savedBlocks, catalog) =>
+  INITIAL_BLOCKS.map((block, index) => {
+    const saved = savedBlocks[index];
+    if (!saved) return block;
+    const item = { ...describeItem(saved.item_id, catalog), fire_risk: saved.fire_risk ?? 0 };
+    return { ...block, item, fire_risk: 0 };
+  });
+
+async function loadOfflineInventory(userId) {
+  const db = await fetchStaticDb();
+  const property = db.properties.find((p) => String(p.id_user) === String(userId));
+  return db.inventory_items
+    .filter((i) => i.id_property === property?.id)
+    .map((i) => ({ ...describeItem(i.id_item, db.items), quantity: i.quantity }));
+}
 
 export const useGameStore = create((set, get) => ({
   weather: DEFAULT_WEATHER,
   blocks: INITIAL_BLOCKS,
   totalFireRisk: 0,
   inventory: [],
-  propertyId: null,
   loadedUserId: null,
   loading: false,
   error: null,
@@ -76,13 +95,11 @@ export const useGameStore = create((set, get) => ({
       };
     }),
 
-  placeItem: async (blockId, itemId) => {
-    const { inventory, blocks, propertyId } = get();
+  // Local only: the API does not let players change their terrain yet.
+  placeItem: (blockId, itemId) => {
+    const { inventory, blocks } = get();
     const item = inventory.find((i) => String(i.id) === String(itemId));
     if (!item || item.quantity <= 0) return;
-
-    const previousBlocks = blocks;
-    const previousInventory = inventory;
 
     const placedItem = {
       id: item.id,
@@ -102,121 +119,41 @@ export const useGameStore = create((set, get) => ({
       .filter((i) => i.quantity > 0);
 
     set({ blocks: nextBlocks, inventory: nextInventory, error: null });
-
-    try {
-      await updateTerrainBlock(blockId, {
-        propertyId,
-        itemId: item.id,
-        quantityDelta: -1,
-      });
-    } catch (err) {
-      set({
-        blocks: previousBlocks,
-        inventory: previousInventory,
-        error: err.message,
-      });
-    }
   },
 
-  loadGameState: async (userId, { force = false } = {}) => {
-    if (!userId) return;
-    if (!force && get().loadedUserId === String(userId) && get().propertyId) {
-      return;
+  loadGameState: async (userId) => {
+    if (!userId || get().loadedUserId === String(userId)) return;
+
+    // Never show the previous player's terrain or inventory.
+    set({ blocks: INITIAL_BLOCKS, inventory: [], loadedUserId: null, loading: true, error: null });
+
+    const results = await Promise.allSettled([
+      getTerrainBlocks(),
+      getInventory(),
+      getCatalogItems(),
+    ]);
+    const [savedBlocks, savedInventory, catalog] = ["blocks", "inventory", "items"].map((key, i) =>
+      results[i].status === "fulfilled" ? extractList(results[i].value, key) : []
+    );
+    const errors = results
+      .filter((r) => r.status === "rejected")
+      .map((r) => r.reason?.message)
+      .filter(Boolean);
+
+    let inventory = savedInventory.map(({ item_id, quantity }) => ({
+      ...describeItem(item_id, catalog),
+      quantity,
+    }));
+    if (inventory.length === 0 && USE_OFFLINE_FALLBACK) {
+      inventory = await loadOfflineInventory(userId);
     }
 
-    set({ loading: true, error: null });
-
-    try {
-      const [propsRes, blocksRes, invRes] = await Promise.allSettled([
-        getProperties(),
-        getTerrainBlocks(),
-        getInventory(),
-      ]);
-
-      const properties =
-        propsRes.status === "fulfilled"
-          ? extractList(propsRes.value, "properties")
-          : [];
-      const property =
-        properties.find((p) => String(p.id_user ?? p.userId) === String(userId)) ??
-        properties[0] ??
-        null;
-
-      const rawBlocks =
-        blocksRes.status === "fulfilled"
-          ? extractList(blocksRes.value, "blocks")
-          : [];
-      const blocks =
-        rawBlocks.length > 0
-          ? rawBlocks.map((b, idx) => ({
-              id: b.id ?? idx + 1,
-              item: b.item ?? null,
-              fire_risk: b.fire_risk ?? 0,
-              onFire: Boolean(b.onFire),
-            }))
-          : get().blocks?.length
-          ? get().blocks
-          : INITIAL_BLOCKS;
-
-      const rawInventory =
-        invRes.status === "fulfilled"
-          ? extractList(invRes.value, "inventory")
-          : [];
-      const inventory =
-        rawInventory.length > 0
-          ? rawInventory.map(normalizeInventoryItem)
-          : get().inventory;
-
-      const errors = [propsRes, blocksRes, invRes]
-        .filter((r) => r.status === "rejected")
-        .map((r) => r.reason?.message)
-        .filter(Boolean);
-
-      set({
-        propertyId: property?.id ?? get().propertyId ?? null,
-        loadedUserId: String(userId),
-        blocks,
-        inventory,
-        loading: false,
-        error: errors.length ? errors.join(" | ") : null,
-      });
-    } catch (err) {
-      set({ loading: false, error: err.message });
-    }
-  },
-
-  loadInventory: async (userId) => {
-    try {
-      const invData = await getInventory();
-      const rawInventory = extractList(invData, "inventory");
-      if (rawInventory.length > 0) {
-        set({ inventory: rawInventory.map(normalizeInventoryItem) });
-        return;
-      }
-
-      if (!USE_OFFLINE_FALLBACK) return;
-
-      const db = await fetchStaticDb();
-      const property = db.properties.find(
-        (p) => String(p.id_user) === String(userId)
-      );
-
-      set({
-        inventory: db.inventory_items
-          .filter((i) => property && i.id_property === property.id)
-          .map((i) => {
-            const item = db.items.find((it) => it.id === i.id_item);
-            return {
-              id: item.id,
-              name: item.name,
-              image: DEFAULT_ITEM_IMAGE,
-              quantity: i.quantity,
-              fire_risk: item.flammability - item.fire_resistance,
-            };
-          }),
-      });
-    } catch (err) {
-      set({ error: err.message });
-    }
+    set({
+      blocks: buildBoard(savedBlocks, catalog),
+      inventory,
+      loadedUserId: errors.length ? null : String(userId),
+      loading: false,
+      error: errors.length ? errors.join(" | ") : null,
+    });
   },
 }));

@@ -42,7 +42,6 @@
       },
       "post": {
         "summary": "Cria uma propriedade",
-        "description": "Dados inválidos devolvem atualmente 500.",
         "tags": [
           "Properties"
         ],
@@ -72,11 +71,17 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
@@ -117,6 +122,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -160,6 +168,9 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -168,6 +179,9 @@
           },
           "404": {
             "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
@@ -188,6 +202,9 @@
         "responses": {
           "204": {
             "description": "Eliminada"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -240,7 +257,6 @@
       },
       "post": {
         "summary": "Cria um bloco de terreno",
-        "description": "Dados inválidos devolvem atualmente 500.",
         "tags": [
           "TerrainBlocks"
         ],
@@ -270,6 +286,9 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -278,8 +297,12 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
           }
-        }
+        },
+        "description": "O `item_id` é confirmado no catalog-service."
       }
     },
     "/terrainBlocks/{id}": {
@@ -315,6 +338,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -358,6 +384,9 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -369,9 +398,12 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "description": "Atualização parcial: só altera os campos enviados."
+        "description": "Atualização parcial: só altera os campos enviados. O `item_id` é confirmado no catalog-service."
       },
       "delete": {
         "summary": "Elimina um bloco de terreno",
@@ -386,6 +418,9 @@
         "responses": {
           "204": {
             "description": "Eliminado"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -438,7 +473,6 @@
       },
       "post": {
         "summary": "Cria um item do inventário",
-        "description": "Dados inválidos devolvem atualmente 500.",
         "tags": [
           "Inventory"
         ],
@@ -468,16 +502,26 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "500": {
             "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
           }
-        }
+        },
+        "description": "O `item_id` é confirmado no catalog-service."
       }
     },
     "/inventory/{id}": {
@@ -513,6 +557,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -556,6 +603,9 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -565,11 +615,17 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "500": {
             "$ref": "#/components/responses/InternalError"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
           }
         },
-        "description": "Atualização parcial: só altera os campos enviados."
+        "description": "Atualização parcial: só altera os campos enviados. O `item_id` é confirmado no catalog-service."
       },
       "delete": {
         "summary": "Elimina um item do inventário",
@@ -584,6 +640,9 @@
         "responses": {
           "204": {
             "description": "Eliminado"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"

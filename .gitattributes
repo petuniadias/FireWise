@@ -1,0 +1,3 @@
+# O deploy usa estes ficheiros dentro de contentores Linux.
+*.cfg text eol=lf
+*.sh  text eol=lf

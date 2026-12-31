@@ -29,7 +29,33 @@
           "500": {
             "$ref": "#/components/responses/InternalError"
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "description": "Filtra por tipo (ex.: `vegetation`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "description": "Texto a procurar no nome e na descrição (ex.: `oak`)",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "tag",
+            "in": "query",
+            "description": "Filtra pelo nome da tag (ex.: `native`)",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
       },
       "post": {
         "summary": "Cria um item",
@@ -105,6 +131,9 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -144,6 +173,9 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -180,6 +212,9 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -197,8 +232,7 @@
     },
     "/tags": {
       "get": {
-        "summary": "[Não implementado] Lista as tags",
-        "description": "Ainda não implementado: responde 200 sem corpo. O contrato documentado é o previsto.",
+        "summary": "Lista as tags",
         "tags": [
           "Tags"
         ],
@@ -222,8 +256,7 @@
         }
       },
       "post": {
-        "summary": "[Não implementado] Cria uma tag",
-        "description": "Ainda não implementado: responde 200 sem corpo. O contrato documentado é o previsto.",
+        "summary": "Cria uma tag",
         "tags": [
           "Tags"
         ],
@@ -262,6 +295,9 @@
           "403": {
             "$ref": "#/components/responses/Forbidden"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "500": {
             "$ref": "#/components/responses/InternalError"
           }
@@ -281,8 +317,7 @@
         }
       ],
       "get": {
-        "summary": "[Não implementado] Obtém uma tag",
-        "description": "Ainda não implementado: responde 200 sem corpo. O contrato documentado é o previsto.",
+        "summary": "Obtém uma tag",
         "tags": [
           "Tags"
         ],
@@ -297,6 +332,9 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
@@ -306,8 +344,7 @@
         }
       },
       "put": {
-        "summary": "[Não implementado] Atualiza uma tag",
-        "description": "Ainda não implementado: responde 200 sem corpo. O contrato documentado é o previsto.",
+        "summary": "Atualiza uma tag",
         "tags": [
           "Tags"
         ],
@@ -349,14 +386,16 @@
           "404": {
             "$ref": "#/components/responses/NotFound"
           },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
           "500": {
             "$ref": "#/components/responses/InternalError"
           }
         }
       },
       "delete": {
-        "summary": "[Não implementado] Elimina uma tag",
-        "description": "Ainda não implementado: responde 200 sem corpo. O contrato documentado é o previsto.",
+        "summary": "Elimina uma tag",
         "tags": [
           "Tags"
         ],
@@ -376,6 +415,9 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -387,6 +429,78 @@
           },
           "500": {
             "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/graphql": {
+      "post": {
+        "summary": "Executa uma operação GraphQL",
+        "description": "Complementa a API REST com consultas que juntam itens e tags. As queries são públicas; as mutations exigem role admin. No browser, este endereço abre o GraphiQL, com o schema completo.",
+        "tags": [
+          "GraphQL"
+        ],
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "query"
+                ],
+                "properties": {
+                  "query": {
+                    "type": "string"
+                  },
+                  "variables": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "example": {
+                "query": "query ($type: String) { items(type: $type) { id name fire_risk tags { name } } }",
+                "variables": {
+                  "type": "vegetation"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado. Os erros vêm em `errors`, com o motivo em `extensions.code`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "nullable": true,
+                      "additionalProperties": true
+                    },
+                    "errors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": true
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Pedido GraphQL inválido"
           }
         }
       }

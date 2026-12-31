@@ -3,7 +3,7 @@ import {
   storage,
   loginUser,
   registerUser,
-  updateProfile as updateProfileApi,
+  setSessionExpiredHandler,
 } from "../lib/api";
 
 const normalizeAuthUser = (data) => {
@@ -25,8 +25,11 @@ export const useAuthStore = create((set, get) => ({
   signup: async ({ email, password }) => {
     set({ loading: true, error: null });
     try {
-      const data = await registerUser({ email, password });
-      const user = normalizeAuthUser(data);
+      const user = normalizeAuthUser(await registerUser({ email, password }));
+
+      // The API only returns the token on login.
+      if (!user?.token && !user?.offline) return await get().login({ email, password });
+
       storage.setUser(user);
       set({ user, loading: false });
       return user;
@@ -40,7 +43,8 @@ export const useAuthStore = create((set, get) => ({
     set({ loading: true, error: null });
     try {
       const data = await loginUser({ email, password });
-      const user = normalizeAuthUser(data);
+      const account = normalizeAuthUser(data);
+      const user = { ...account, ...storage.getProfile(account.id) };
       storage.setUser(user);
       set({ user, loading: false });
       return user;
@@ -50,46 +54,20 @@ export const useAuthStore = create((set, get) => ({
     }
   },
 
-  updateProfile: async ({ name, email }) => {
-    const currentUser = get().user;
-    if (!currentUser?.id) {
-      throw new Error("Missing user ID");
-    }
-
-    const payload = {
-      ...(name && { name }),
-      ...(email && { email }),
-    };
-
-    set({ loading: true, error: null });
-    try {
-      const updated = await updateProfileApi(currentUser.id, payload);
-      const user = {
-        ...currentUser,
-        ...(updated?.user ?? updated ?? payload),
-        token: currentUser.token,
-      };
-      storage.setUser(user);
-      set({ user, loading: false });
-      return user;
-    } catch (err) {
-      set({ error: err.message, loading: false });
-      throw err;
-    }
-  },
-
-  // The backend does not store these fields yet, so they only live in this browser.
   updateLocalProfile: ({ name, character, onboarded }) => {
-    set((state) => {
-      const user = {
-        ...state.user,
-        ...(name && { name }),
-        ...(character && { character }),
-        ...(onboarded !== undefined && { onboarded }),
-      };
-      storage.setUser(user);
-      return { user };
-    });
+    const current = get().user;
+    if (!current?.id) return;
+
+    const profile = {
+      ...storage.getProfile(current.id),
+      ...(name && { name }),
+      ...(character && { character }),
+      ...(onboarded !== undefined && { onboarded }),
+    };
+    const user = { ...current, ...profile };
+    storage.setProfile(current.id, profile);
+    storage.setUser(user);
+    set({ user });
   },
 
   logout: () => {
@@ -97,3 +75,5 @@ export const useAuthStore = create((set, get) => ({
     set({ user: null, error: null });
   },
 }));
+
+setSessionExpiredHandler(() => useAuthStore.setState({ user: null }));

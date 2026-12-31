@@ -1,10 +1,7 @@
 import { Event } from '../database/models/Event.js';
+import { httpError } from '../../../../shared/errors/index.js';
 
-const notFound = () => {
-  const error = new Error('Event not found');
-  error.statusCode = 404;
-  return error;
-};
+const notFound = () => httpError(404, 'Event not found.');
 
 class EventsService {
   static async getEvents() {
@@ -23,7 +20,7 @@ class EventsService {
 
   static async updateEvent(id, data) {
     const event = await Event.findByIdAndUpdate(id, data, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     });
     if (!event) throw notFound();
@@ -33,7 +30,6 @@ class EventsService {
   static async deleteEvent(id) {
     const event = await Event.findByIdAndDelete(id);
     if (!event) throw notFound();
-    return true;
   }
 }
 

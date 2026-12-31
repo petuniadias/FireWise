@@ -1,7 +1,6 @@
 import AuthService from "../services/auth.service.js";
 import { authSerializer } from "../serializers/index.js";
-import { errorBody } from "../../../../shared/serializers/index.js";
-import { logger } from "../middlewares/logger.js";
+import { sendError } from "../middlewares/errors.js";
 
 class AuthController {
   static async register(req, res) {
@@ -10,10 +9,7 @@ class AuthController {
 
       return res.status(201).json(authSerializer.serializeRegister(user));
     } catch (error) {
-      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Register error");
-      return res
-        .status(error.status || error.statusCode || 500)
-        .json(errorBody(error.message));
+      return sendError(req, res, error);
     }
   }
 
@@ -23,10 +19,7 @@ class AuthController {
 
       return res.status(200).json(authSerializer.serializeLogin(session));
     } catch (error) {
-      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Login error");
-      return res
-        .status(error.status || error.statusCode || 500)
-        .json(errorBody(error.message));
+      return sendError(req, res, error);
     }
   }
 }

@@ -1,8 +1,14 @@
 import pino from "pino";
 
-export const logger = pino({ base: { service: "progress-service" } });
+export const logger = pino({
+  level: process.env.LOG_LEVEL || "info",
+  base: { service: "progress-service" },
+});
 
 export function requestLogger(req, res, next) {
+  // Os healthchecks correm a cada 10 s em cada réplica e encheriam os logs.
+  if (req.path === "/health") return next();
+
   const start = Date.now();
   res.on("finish", () => {
     const data = {

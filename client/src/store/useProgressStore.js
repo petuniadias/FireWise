@@ -2,7 +2,6 @@ import { create } from "zustand";
 import {
   fetchStaticDb,
   getBadges,
-  getUserBadges,
   getProperties,
 } from "../lib/api";
 
@@ -27,25 +26,24 @@ export const useProgressStore = create((set, get) => ({
 
   loadProgress: async (userId, { force = false } = {}) => {
     if (!userId) return;
-    if (!force && get().userId === userId && get().badges.length > 0) return;
 
-    set({ loading: true, error: null });
+    // Coins earned and spent only exist here, so a reload for the same player keeps them.
+    const samePlayer = get().userId === userId;
+    if (!force && samePlayer && get().badges.length > 0) return;
+
+    set({
+      loading: true,
+      error: null,
+      ...(!samePlayer && { userId: null, coins: 0, playerFireRisk: 0, badges: [] }),
+    });
 
     try {
       const userIdStr = String(userId);
-      const [badgesRes, userBadgesRes, propsRes] = await Promise.allSettled([
-        getBadges(),
-        getUserBadges(userId),
-        getProperties(),
-      ]);
+      const [badgesRes, propsRes] = await Promise.allSettled([getBadges(), getProperties()]);
 
-      const allBadges =
+      const badges =
         badgesRes.status === "fulfilled"
           ? extractList(badgesRes.value, "badges")
-          : [];
-      const userBadges =
-        userBadgesRes.status === "fulfilled"
-          ? extractList(userBadgesRes.value, "userBadges")
           : [];
       const properties =
         propsRes.status === "fulfilled"
@@ -53,33 +51,9 @@ export const useProgressStore = create((set, get) => ({
           : [];
 
       const property =
-        properties.find((p) => String(p.id_user ?? p.userId) === userIdStr) ??
-        null;
+        properties.find((p) => String(p.user_id) === userIdStr) ?? null;
 
-      let resolvedBadges = allBadges;
-      if (userBadges.length > 0 && allBadges.length > 0) {
-        const badgeMap = new Map(allBadges.map((b) => [String(b.id), b]));
-        resolvedBadges = userBadges.map((ub) => {
-          const base = badgeMap.get(String(ub.id_badge ?? ub.badgeId ?? ub.id));
-          return {
-            ...(base ?? {}),
-            ...ub,
-            id: ub.id ?? base?.id,
-            name: ub.name ?? base?.name ?? "Badge",
-            image: ub.image ?? base?.image ?? "/fire.png",
-            level: ub.level ?? base?.level ?? 1,
-          };
-        });
-      } else if (userBadges.length > 0) {
-        resolvedBadges = userBadges;
-      }
-
-      if (
-        allBadges.length === 0 &&
-        userBadges.length === 0 &&
-        !property &&
-        USE_OFFLINE_FALLBACK
-      ) {
+      if (badges.length === 0 && !property && USE_OFFLINE_FALLBACK) {
         const db = await fetchStaticDb();
         const prop = db.properties.find((p) => String(p.id_user) === userIdStr);
         const badgeIds = db.user_badges
@@ -96,16 +70,16 @@ export const useProgressStore = create((set, get) => ({
         return;
       }
 
-      const errors = [badgesRes, userBadgesRes, propsRes]
+      const errors = [badgesRes, propsRes]
         .filter((r) => r.status === "rejected")
         .map((r) => r.reason?.message)
         .filter(Boolean);
 
       set({
-        userId,
-        coins: property?.coins ?? get().coins ?? 0,
-        playerFireRisk: property?.fire_risk ?? get().playerFireRisk ?? 0,
-        badges: resolvedBadges,
+        // Without the property the coins are unknown, so the next page tries again.
+        userId: propsRes.status === "fulfilled" ? userId : null,
+        coins: samePlayer ? get().coins : property?.coins ?? 0,
+        badges,
         loading: false,
         error: errors.length ? errors.join(" | ") : null,
       });

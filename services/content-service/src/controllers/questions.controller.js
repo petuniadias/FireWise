@@ -1,7 +1,7 @@
-import { logger } from "../middlewares/logger.js";
+import { sendError } from "../middlewares/errors.js";
 import QuestionsService from "../services/questions.service.js";
 import { questionSerializer } from "../serializers/index.js";
-import { errorBody } from "../../../../shared/serializers/index.js";
+import { deletedBody } from "../../../../shared/serializers/index.js";
 
 class QuestionsController {
   static async getQuestions(req, res) {
@@ -9,10 +9,7 @@ class QuestionsController {
       const questions = await QuestionsService.getQuestions(req.query);
       return res.status(200).json(questionSerializer.serializeMany(questions));
     } catch (error) {
-      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
-      return res
-        .status(error.statusCode || 500)
-        .json(errorBody(error.message || "Failed to fetch questions."));
+      return sendError(req, res, error);
     }
   }
 
@@ -21,16 +18,9 @@ class QuestionsController {
       const { id } = req.params;
       const question = await QuestionsService.getQuestionById(id);
 
-      if (!question) {
-        return res.status(404).json(errorBody("Question not found."));
-      }
-
       return res.status(200).json(questionSerializer.serialize(question));
     } catch (error) {
-      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
-      return res
-        .status(error.statusCode || 500)
-        .json(errorBody(error.message || "Failed to fetch question."));
+      return sendError(req, res, error);
     }
   }
 
@@ -39,10 +29,7 @@ class QuestionsController {
       const question = await QuestionsService.createQuestion(questionSerializer.parseCreate(req.body));
       return res.status(201).json(questionSerializer.serialize(question));
     } catch (error) {
-      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
-      return res
-        .status(error.statusCode || 500)
-        .json(errorBody(error.message || "Failed to create question."));
+      return sendError(req, res, error);
     }
   }
 
@@ -52,23 +39,17 @@ class QuestionsController {
       const question = await QuestionsService.updateQuestion(id, questionSerializer.parseUpdate(req.body));
       return res.status(200).json(questionSerializer.serialize(question));
     } catch (error) {
-      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
-      return res
-        .status(error.statusCode || 500)
-        .json(errorBody(error.message || "Failed to update question."));
+      return sendError(req, res, error);
     }
   }
-  
+
   static async deleteQuestion(req, res) {
     try {
       const { id } = req.params;
-      const result = await QuestionsService.deleteQuestion(id);
-      return res.status(200).json(result);
+      await QuestionsService.deleteQuestion(id);
+      return res.status(200).json(deletedBody(id));
     } catch (error) {
-      logger.error({ err: error, requestId: req.headers["x-request-id"] }, "Request error");
-      return res
-        .status(error.statusCode || 500)
-        .json(errorBody(error.message || "Failed to delete question."));
+      return sendError(req, res, error);
     }
   }
 }

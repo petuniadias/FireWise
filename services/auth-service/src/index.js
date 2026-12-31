@@ -1,7 +1,21 @@
-import app from './app.js';
+import { fileURLToPath } from "node:url";
+import Sequelize from "sequelize";
+import app from "./app.js";
+import { sequelize } from "./database/models/index.js";
+import { logger } from "./middlewares/logger.js";
+import { migrate } from "../../../shared/database/migrate.js";
+import { startServer } from "../../../shared/server/index.js";
 
-const PORT = process.env.PORT || 3001;
+await migrate({
+  Sequelize,
+  url: process.env.DATABASE_URL,
+  dir: fileURLToPath(new URL("./database", import.meta.url)),
+  logger,
+});
 
-app.listen(PORT, () => {
-  console.log(`Server is running on port ${PORT}`);
+startServer({
+  app,
+  port: Number(process.env.PORT || 3001),
+  logger,
+  onShutdown: () => sequelize.close(),
 });

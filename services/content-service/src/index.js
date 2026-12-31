@@ -1,8 +1,15 @@
 import app from './app.js';
-import { connectMongo } from './database/connect.js';
+import { connectMongo, mongoose } from './database/connect.js';
+import { seed } from './database/seed.js';
+import { logger } from './middlewares/logger.js';
+import { startServer } from '../../../shared/server/index.js';
 
-const PORT = process.env.PORT || 3005;
+await connectMongo(logger);
+await seed(logger);
 
-await connectMongo();
-
-app.listen(PORT, () => console.log(`Server is running on port ${PORT}`));
+startServer({
+  app,
+  port: Number(process.env.PORT || 3005),
+  logger,
+  onShutdown: () => mongoose.disconnect(),
+});

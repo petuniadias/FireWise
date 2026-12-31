@@ -1,9 +1,9 @@
-import { signToken } from "../utils/jwt.js";
+import { signToken } from "../../../../shared/auth/index.js";
 import { User } from "../database/models/index.js";
 import { hashPassword, verifyPassword } from "../utils/password.js";
 
 class AuthService {
-  static async register({ email, password, role = 'player' } = {}) {
+  static async register({ email, password } = {}) {
     if (!email || !password) {
       const err = new Error('Email and password are required.');
       err.status = 400;
@@ -64,10 +64,6 @@ class AuthService {
       coins: user.coins,
       token: signToken({ sub: user.id, role: user.role }),
     }
-  }
-
-  static async logout() {
-    
   }
 }
 

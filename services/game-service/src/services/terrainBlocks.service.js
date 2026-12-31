@@ -1,4 +1,5 @@
 import db from "../database/models/index.js";
+import { assertItemExists } from "../clients/catalog.client.js";
 
 class TerrainBlocksService {
   static async getTerrainBlocks(userId, isAdmin) {
@@ -21,12 +22,14 @@ class TerrainBlocksService {
     return terrainBlock;
   }
 
-  static async createTerrainBlock(data) {
+  static async createTerrainBlock(data, requestId) {
+    if (data.item_id !== undefined) await assertItemExists(data.item_id, requestId);
     return db.TerrainBlock.create(data);
   }
 
-  static async updateTerrainBlock(terrainBlockId, data) {
+  static async updateTerrainBlock(terrainBlockId, data, requestId) {
     const terrainBlock = await this.getTerrainBlockById(null, terrainBlockId, true);
+    if (data.item_id !== undefined) await assertItemExists(data.item_id, requestId);
     return terrainBlock.update(data);
   }
 

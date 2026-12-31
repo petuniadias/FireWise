@@ -26,7 +26,7 @@ const loginResponse = {
   required: [...Object.keys(publicUserFields), "token"],
   properties: {
     ...publicUserFields,
-    token: { type: "string", description: "JWT válido durante 15 minutos" },
+    token: { type: "string", description: "JWT (validade definida em JWT_EXPIRES_IN)" },
   },
 };
 

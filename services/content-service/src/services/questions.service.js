@@ -1,10 +1,7 @@
 import { Question } from '../database/models/Question.js';
+import { httpError } from '../../../../shared/errors/index.js';
 
-const notFound = () => {
-  const error = new Error('Question not found');
-  error.statusCode = 404;
-  return error;
-};
+const notFound = () => httpError(404, 'Question not found.');
 
 class QuestionsService {
   static async getQuestions() {
@@ -23,7 +20,7 @@ class QuestionsService {
 
   static async updateQuestion(id, data) {
     const question = await Question.findByIdAndUpdate(id, data, {
-      new: true,
+      returnDocument: 'after',
       runValidators: true,
     });
     if (!question) throw notFound();

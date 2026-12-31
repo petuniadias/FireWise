@@ -12,6 +12,7 @@ import { WEATHER_METRICS } from "../constants/game.js";
 
 import { useAuthStore } from "../store/useAuthStore";
 import { useGameStore } from "../store/useGameStore";
+import { useProgressStore } from "../store/useProgressStore";
 
 function Game() {
   const user = useAuthStore((s) => s.user);
@@ -21,12 +22,14 @@ function Game() {
   const loading = useGameStore((s) => s.loading);
   const error = useGameStore((s) => s.error);
   const loadGameState = useGameStore((s) => s.loadGameState);
+  const loadProgress = useProgressStore((s) => s.loadProgress);
 
   useEffect(() => {
     if (user?.id) {
       loadGameState(user.id);
+      loadProgress(user.id);
     }
-  }, [user?.id, loadGameState]);
+  }, [user?.id, loadGameState, loadProgress]);
 
   const { totalFireRisk, gameBlocks } = useMemo(() => {
     const risk = calculateGridFireRisk(blocks, weather);

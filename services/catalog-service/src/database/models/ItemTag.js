@@ -13,7 +13,6 @@ export default (sequelize) => {
       item_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
-        unique: true,
         references: {
           model: 'items',
           key: 'id',
@@ -22,7 +21,6 @@ export default (sequelize) => {
       tag_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
-        unique: true,
         references: {
           model: 'tags',
           key: 'id',
@@ -33,6 +31,13 @@ export default (sequelize) => {
       tableName: 'item_tags',
       timestamps: true,
       underscored: true,
+      indexes: [
+        {
+          unique: true,
+          fields: ['item_id', 'tag_id'],
+          name: 'item_tags_item_id_tag_id_unique',
+        },
+      ],
     }
   );
 

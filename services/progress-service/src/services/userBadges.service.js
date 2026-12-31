@@ -9,7 +9,7 @@ class UserBadgesService {
     const badge = await db.UserBadge.findByPk(badgeId);
 
     if (!badge) {
-      const err = new Error("Badge not found.");
+      const err = new Error("User badge not found.");
       err.status = 404;
       throw err;
     }

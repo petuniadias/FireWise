@@ -17,6 +17,9 @@ export function requestContext(req, res, next) {
   req.headers["x-request-id"] = requestId;
   res.setHeader("x-request-id", requestId);
 
+  // Os healthchecks correm a cada 10 s em cada réplica e encheriam os logs.
+  if (req.path === "/health") return next();
+
   const start = Date.now();
   res.on("finish", () => {
     const payload = {

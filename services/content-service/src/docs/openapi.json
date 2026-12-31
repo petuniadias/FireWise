@@ -41,7 +41,6 @@
       },
       "post": {
         "summary": "Cria uma pergunta",
-        "description": "Dados inválidos devolvem atualmente 500.",
         "tags": [
           "Questions"
         ],
@@ -70,6 +69,9 @@
                 }
               }
             }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -116,6 +118,9 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -158,6 +163,9 @@
               }
             }
           },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
           },
@@ -186,6 +194,9 @@
         "responses": {
           "200": {
             "description": "Eliminada (sem corpo)"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -237,7 +248,6 @@
       },
       "post": {
         "summary": "Cria um evento",
-        "description": "`description` em falta devolve 400. Opções inválidas devolvem atualmente 500.",
         "tags": [
           "Events"
         ],

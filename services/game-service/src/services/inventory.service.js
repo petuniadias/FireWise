@@ -1,4 +1,5 @@
 import db from "../database/models/index.js";
+import { assertItemExists } from "../clients/catalog.client.js";
 
 class InventoryService {
   static async getInventory(userId, isAdmin) {
@@ -21,12 +22,14 @@ class InventoryService {
     return inventory;
   }
 
-  static async createInventory(data) {
+  static async createInventory(data, requestId) {
+    if (data.item_id !== undefined) await assertItemExists(data.item_id, requestId);
     return db.InventoryItem.create(data);
   }
 
-  static async updateInventory(inventoryId, data) {
+  static async updateInventory(inventoryId, data, requestId) {
     const inventory = await this.getInventoryById(null, inventoryId, true);
+    if (data.item_id !== undefined) await assertItemExists(data.item_id, requestId);
     return inventory.update(data);
   }
 

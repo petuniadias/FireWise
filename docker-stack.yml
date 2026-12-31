@@ -1,119 +1,158 @@
+version: "3.9"
+
+# Docker Swarm: docker stack deploy -c docker-stack.yml firewise
+# As imagens são criadas antes, com "docker compose build". Ver README.md.
+#
+# Os serviços aplicacionais têm 2 réplicas. As bases de dados têm uma só instância;
+# para as replicar também, usa docker-stack.ha.yml em vez deste ficheiro.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-replicated: &replicated
+  replicas: 2
+  placement:
+    preferences:
+      - spread: node.id
+  update_config:
+    parallelism: 1
+    order: start-first
+    failure_action: rollback
+  restart_policy:
+    condition: any
+    delay: 3s
+
+x-database: &database
+  replicas: 1
+  # O volume é local ao nó, por isso a base de dados tem de ficar sempre no mesmo.
+  placement:
+    constraints: [node.role == manager]
+  restart_policy:
+    condition: any
+    delay: 3s
+
 services:
   gateway:
-    image: firewise-gateway:latest
+    image: ${REGISTRY:-}firewise-gateway:${TAG:-latest}
     ports:
-       - "3000:3000"
+      - "${GATEWAY_PORT:-3000}:3000"
     environment:
-      PORT: "3000"
-      JWT_SECRET: ${JWT_SECRET}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
       AUTH_SERVICE_URL: http://auth-service:3001
       CATALOG_SERVICE_URL: http://catalog-service:3002
       GAME_SERVICE_URL: http://game-service:3003
       PROGRESS_SERVICE_URL: http://progress-service:3004
       CONTENT_SERVICE_URL: http://content-service:3005
-    networks:
-      - app-net
-    deploy:
-      replicas: 2
-      restart_policy:
-        condition: any
+    networks: [app-net]
+    logging: *logging
+    deploy: *replicated
+
+  client:
+    image: ${REGISTRY:-}firewise-client:${TAG:-latest}
+    ports:
+      - "${CLIENT_PORT:-5173}:80"
+    networks: [app-net]
+    logging: *logging
+    deploy: *replicated
 
   auth-service:
-    image: firewise-auth-service:latest
+    image: ${REGISTRY:-}firewise-auth-service:${TAG:-latest}
     environment:
-      PORT: "3001"
-      JWT_SECRET: ${JWT_SECRET}
-      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/firewise_auth
-    networks:
-      - app-net
-    deploy:
-      replicas: 2
-      restart_policy:
-        condition: any
+      JWT_SECRET: ${JWT_SECRET:-firewise-demo-secret-change-me}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SEED_DATA: "${SEED_DATA:-true}"
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@firewise.pt}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-demo12345}
+      DATABASE_URL: postgres://${POSTGRES_USER:-firewise}:${POSTGRES_PASSWORD:-firewise_pg_demo}@postgres:5432/firewise_auth
+    networks: [app-net]
+    logging: *logging
+    deploy: *replicated
 
   catalog-service:
-    image: firewise-catalog-service:latest
+    image: ${REGISTRY:-}firewise-catalog-service:${TAG:-latest}
     environment:
-      PORT: "3002"
-      JWT_SECRET: ${JWT_SECRET}
-      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/firewise_catalog
-    networks:
-      - app-net
-    deploy:
-      replicas: 2
-      restart_policy:
-        condition: any
+      JWT_SECRET: ${JWT_SECRET:-firewise-demo-secret-change-me}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SEED_DATA: "${SEED_DATA:-true}"
+      DATABASE_URL: postgres://${POSTGRES_USER:-firewise}:${POSTGRES_PASSWORD:-firewise_pg_demo}@postgres:5432/firewise_catalog
+    networks: [app-net]
+    logging: *logging
+    deploy: *replicated
 
   game-service:
-    image: firewise-game-service:latest
+    image: ${REGISTRY:-}firewise-game-service:${TAG:-latest}
     environment:
-      PORT: "3003"
-      JWT_SECRET: ${JWT_SECRET}
-      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/firewise_game
+      JWT_SECRET: ${JWT_SECRET:-firewise-demo-secret-change-me}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SEED_DATA: "${SEED_DATA:-true}"
+      DATABASE_URL: postgres://${POSTGRES_USER:-firewise}:${POSTGRES_PASSWORD:-firewise_pg_demo}@postgres:5432/firewise_game
       CATALOG_SERVICE_URL: http://catalog-service:3002
-      CONTENT_SERVICE_URL: http://content-service:3005
-    networks:
-      - app-net
-    deploy:
-      replicas: 2
-      restart_policy:
-        condition: any
+    networks: [app-net]
+    logging: *logging
+    deploy: *replicated
 
   progress-service:
-    image: firewise-progress-service:latest
+    image: ${REGISTRY:-}firewise-progress-service:${TAG:-latest}
     environment:
-      PORT: "3004"
-      JWT_SECRET: ${JWT_SECRET}
-      DATABASE_URL: postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/firewise_progress
-    networks:
-      - app-net
-    deploy:
-      replicas: 2
-      restart_policy:
-        condition: any
+      JWT_SECRET: ${JWT_SECRET:-firewise-demo-secret-change-me}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SEED_DATA: "${SEED_DATA:-true}"
+      DATABASE_URL: postgres://${POSTGRES_USER:-firewise}:${POSTGRES_PASSWORD:-firewise_pg_demo}@postgres:5432/firewise_progress
+    networks: [app-net]
+    logging: *logging
+    deploy: *replicated
 
   content-service:
-    image: firewise-content-service:latest
+    image: ${REGISTRY:-}firewise-content-service:${TAG:-latest}
     environment:
-      PORT: "3005"
-      JWT_SECRET: ${JWT_SECRET}
-      MONGO_URL: mongodb://${MONGO_USER}:${MONGO_PASSWORD}@mongo:27017/firewise_content?authSource=admin
-    networks:
-      - app-net
-    deploy:
-      replicas: 2
-      restart_policy:
-        condition: any
+      JWT_SECRET: ${JWT_SECRET:-firewise-demo-secret-change-me}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SEED_DATA: "${SEED_DATA:-true}"
+      MONGO_URL: mongodb://${MONGO_USER:-firewise}:${MONGO_PASSWORD:-firewise_mongo_demo}@mongo:27017/firewise_content?authSource=admin
+    networks: [app-net]
+    logging: *logging
+    deploy: *replicated
 
   postgres:
     image: postgres:16
     environment:
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
-      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:-firewise}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-firewise_pg_demo}
+      POSTGRES_DB: postgres
     volumes:
       - pgdata:/var/lib/postgresql/data
-    networks:
-      - app-net
-    deploy:
-      replicas: 1
-      restart_policy:
-        condition: any
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 60s
+    networks: [app-net]
+    logging: *logging
+    deploy: *database
 
   mongo:
-    image: mongo:7
+    image: mongo:7.0
     environment:
-      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
-      MONGO_INITDB_DATABASE: ${MONGO_DB}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-firewise}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-firewise_mongo_demo}
     volumes:
       - mongodata:/data/db
-    networks:
-      - app-net
-    deploy:
-      replicas: 1
-      restart_policy:
-        condition: any
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand({ ping: 1 }).ok' | grep -q 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    networks: [app-net]
+    logging: *logging
+    deploy: *database
 
 networks:
   app-net:

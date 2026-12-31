@@ -48,5 +48,14 @@ export default (sequelize) => {
     }
   );
 
+  Item.associate = (models) => {
+    Item.belongsToMany(models.Tag, {
+      through: models.ItemTag,
+      foreignKey: 'item_id',
+      otherKey: 'tag_id',
+      as: 'tags',
+    });
+  };
+
   return Item;
 };

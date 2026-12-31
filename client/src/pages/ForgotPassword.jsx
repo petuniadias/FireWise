@@ -9,11 +9,14 @@ import { validateLogin } from "../utils/auth";
 function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [errors, setErrors] = useState({});
+  const [notice, setNotice] = useState(false);
 
   function handleSubmit(e) {
     e.preventDefault();
-    const validationErrors = validateLogin({ email, password });
-    setErrors(validationErrors);
+    // There is no password here, so only the email error matters.
+    const { email: emailError } = validateLogin({ email });
+    setErrors(emailError ? { email: emailError } : {});
+    setNotice(!emailError);
   }
 
   return (
@@ -31,7 +34,9 @@ function ForgotPassword() {
         </Input>
         {errors.email && <p className="text-sm text-red-500">{errors.email}</p>}
 
-        <Button>Send</Button>
+        {notice && <p className="text-sm">Password recovery is not available yet.</p>}
+
+        <Button type="submit">Send</Button>
       </form>
     </Card>
 

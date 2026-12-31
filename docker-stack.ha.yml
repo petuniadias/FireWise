@@ -1,0 +1,310 @@
+version: "3.9"
+
+# Stack completa sem pontos únicos de falha: igual a docker-stack.yml, mas com as
+# bases de dados replicadas e com failover automático.
+#   docker stack deploy --prune -c docker-stack.ha.yml firewise
+#
+# PostgreSQL: 3 nós Patroni (Spilo). O etcd elege o primário e o pg-proxy (HAProxy) encaminha para ele.
+# MongoDB: replica set com 3 nós.
+#
+# Usa volumes próprios: os dados de docker-stack.yml não são migrados.
+# Precisa de cerca de 4 GB de RAM livres para o Docker.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-replicated: &replicated
+  replicas: 2
+  placement:
+    preferences:
+      - spread: node.id
+  update_config:
+    parallelism: 1
+    order: start-first
+    failure_action: rollback
+  restart_policy:
+    condition: any
+    delay: 3s
+
+x-member: &member
+  replicas: 1
+  # Cada membro é encontrado pelo IP do próprio contentor, sem o balanceamento do Swarm.
+  endpoint_mode: dnsrr
+  placement:
+    preferences:
+      - spread: node.id
+  restart_policy:
+    condition: any
+    delay: 3s
+
+x-etcd: &etcd
+  image: quay.io/coreos/etcd:v3.5.37
+  networks: [app-net]
+  logging: *logging
+  deploy: *member
+
+x-postgres: &postgres
+  image: ghcr.io/zalando/spilo-16:3.3-p3
+  networks: [app-net]
+  logging: *logging
+  deploy: *member
+
+x-postgres-env: &postgres-env
+  SCOPE: firewise
+  SPILO_PROVIDER: local
+  PGVERSION: "16"
+  PGROOT: /home/postgres/pgdata/pgroot
+  ETCD3_HOSTS: "'etcd-1:2379','etcd-2:2379','etcd-3:2379'"
+  ALLOW_NOSSL: "true"
+  PGUSER_SUPERUSER: ${POSTGRES_USER:-firewise}
+  PGPASSWORD_SUPERUSER: ${POSTGRES_PASSWORD:-firewise_pg_demo}
+  PGPASSWORD_STANDBY: ${POSTGRES_REPLICATION_PASSWORD:-firewise_repl_demo}
+  PGPASSWORD_ADMIN: ${POSTGRES_PASSWORD:-firewise_pg_demo}
+
+x-mongo: &mongo
+  image: mongo:7.0
+  networks: [app-net]
+  logging: *logging
+  deploy: *member
+  # O mongod exige que a chave partilhada seja um ficheiro só legível pelo seu utilizador.
+  entrypoint:
+    - bash
+    - -c
+    - |
+      printf '%s' "$$MONGO_REPLICA_KEY" > /tmp/keyfile
+      chmod 400 /tmp/keyfile
+      chown mongodb:mongodb /tmp/keyfile
+      exec docker-entrypoint.sh mongod --replSet rs0 --keyFile /tmp/keyfile --bind_ip_all
+
+services:
+  gateway:
+    image: ${REGISTRY:-}firewise-gateway:${TAG:-latest}
+    ports:
+      - "${GATEWAY_PORT:-3000}:3000"
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173,http://127.0.0.1:5173}
+      AUTH_SERVICE_URL: http://auth-service:3001
+      CATALOG_SERVICE_URL: http://catalog-service:3002
+      GAME_SERVICE_URL: http://game-service:3003
+      PROGRESS_SERVICE_URL: http://progress-service:3004
+      CONTENT_SERVICE_URL: http://content-service:3005
+    networks: [app-net]
+    logging: *logging
+    deploy: *replicated
+
+  client:
+    image: ${REGISTRY:-}firewise-client:${TAG:-latest}
+    ports:
+      - "${CLIENT_PORT:-5173}:80"
+    networks: [app-net]
+    logging: *logging
+    deploy: *replicated
+
+  auth-service:
+    image: ${REGISTRY:-}firewise-auth-service:${TAG:-latest}
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-firewise-demo-secret-change-me}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SEED_DATA: "${SEED_DATA:-true}"
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-1d}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@firewise.pt}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin12345}
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-demo12345}
+      DATABASE_URL: postgres://${POSTGRES_USER:-firewise}:${POSTGRES_PASSWORD:-firewise_pg_demo}@pg-proxy:5432/firewise_auth
+    networks: [app-net]
+    logging: *logging
+    deploy: *replicated
+
+  catalog-service:
+    image: ${REGISTRY:-}firewise-catalog-service:${TAG:-latest}
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-firewise-demo-secret-change-me}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SEED_DATA: "${SEED_DATA:-true}"
+      DATABASE_URL: postgres://${POSTGRES_USER:-firewise}:${POSTGRES_PASSWORD:-firewise_pg_demo}@pg-proxy:5432/firewise_catalog
+    networks: [app-net]
+    logging: *logging
+    deploy: *replicated
+
+  game-service:
+    image: ${REGISTRY:-}firewise-game-service:${TAG:-latest}
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-firewise-demo-secret-change-me}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SEED_DATA: "${SEED_DATA:-true}"
+      DATABASE_URL: postgres://${POSTGRES_USER:-firewise}:${POSTGRES_PASSWORD:-firewise_pg_demo}@pg-proxy:5432/firewise_game
+      CATALOG_SERVICE_URL: http://catalog-service:3002
+    networks: [app-net]
+    logging: *logging
+    deploy: *replicated
+
+  progress-service:
+    image: ${REGISTRY:-}firewise-progress-service:${TAG:-latest}
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-firewise-demo-secret-change-me}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SEED_DATA: "${SEED_DATA:-true}"
+      DATABASE_URL: postgres://${POSTGRES_USER:-firewise}:${POSTGRES_PASSWORD:-firewise_pg_demo}@pg-proxy:5432/firewise_progress
+    networks: [app-net]
+    logging: *logging
+    deploy: *replicated
+
+  content-service:
+    image: ${REGISTRY:-}firewise-content-service:${TAG:-latest}
+    environment:
+      JWT_SECRET: ${JWT_SECRET:-firewise-demo-secret-change-me}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      SEED_DATA: "${SEED_DATA:-true}"
+      MONGO_URL: mongodb://${MONGO_USER:-firewise}:${MONGO_PASSWORD:-firewise_mongo_demo}@mongo-1:27017,mongo-2:27017,mongo-3:27017/firewise_content?authSource=admin&replicaSet=rs0
+    networks: [app-net]
+    logging: *logging
+    deploy: *replicated
+
+  pg-proxy:
+    image: haproxy:lts-alpine
+    configs:
+      - source: haproxy
+        target: /usr/local/etc/haproxy/haproxy.cfg
+    networks: [app-net]
+    logging: *logging
+    deploy: *replicated
+
+  etcd-1:
+    <<: *etcd
+    hostname: etcd-1
+    environment:
+      ETCD_NAME: etcd-1
+      ETCD_DATA_DIR: /etcd-data
+      ETCD_LISTEN_CLIENT_URLS: http://0.0.0.0:2379
+      ETCD_LISTEN_PEER_URLS: http://0.0.0.0:2380
+      ETCD_ADVERTISE_CLIENT_URLS: http://etcd-1:2379
+      ETCD_INITIAL_ADVERTISE_PEER_URLS: http://etcd-1:2380
+      ETCD_INITIAL_CLUSTER: etcd-1=http://etcd-1:2380,etcd-2=http://etcd-2:2380,etcd-3=http://etcd-3:2380
+      ETCD_INITIAL_CLUSTER_TOKEN: firewise
+    volumes:
+      - etcd-1:/etcd-data
+
+  etcd-2:
+    <<: *etcd
+    hostname: etcd-2
+    environment:
+      ETCD_NAME: etcd-2
+      ETCD_DATA_DIR: /etcd-data
+      ETCD_LISTEN_CLIENT_URLS: http://0.0.0.0:2379
+      ETCD_LISTEN_PEER_URLS: http://0.0.0.0:2380
+      ETCD_ADVERTISE_CLIENT_URLS: http://etcd-2:2379
+      ETCD_INITIAL_ADVERTISE_PEER_URLS: http://etcd-2:2380
+      ETCD_INITIAL_CLUSTER: etcd-1=http://etcd-1:2380,etcd-2=http://etcd-2:2380,etcd-3=http://etcd-3:2380
+      ETCD_INITIAL_CLUSTER_TOKEN: firewise
+    volumes:
+      - etcd-2:/etcd-data
+
+  etcd-3:
+    <<: *etcd
+    hostname: etcd-3
+    environment:
+      ETCD_NAME: etcd-3
+      ETCD_DATA_DIR: /etcd-data
+      ETCD_LISTEN_CLIENT_URLS: http://0.0.0.0:2379
+      ETCD_LISTEN_PEER_URLS: http://0.0.0.0:2380
+      ETCD_ADVERTISE_CLIENT_URLS: http://etcd-3:2379
+      ETCD_INITIAL_ADVERTISE_PEER_URLS: http://etcd-3:2380
+      ETCD_INITIAL_CLUSTER: etcd-1=http://etcd-1:2380,etcd-2=http://etcd-2:2380,etcd-3=http://etcd-3:2380
+      ETCD_INITIAL_CLUSTER_TOKEN: firewise
+    volumes:
+      - etcd-3:/etcd-data
+
+  pg-1:
+    <<: *postgres
+    hostname: pg-1
+    environment:
+      <<: *postgres-env
+    volumes:
+      - pg-1:/home/postgres/pgdata
+
+  pg-2:
+    <<: *postgres
+    hostname: pg-2
+    environment:
+      <<: *postgres-env
+    volumes:
+      - pg-2:/home/postgres/pgdata
+
+  pg-3:
+    <<: *postgres
+    hostname: pg-3
+    environment:
+      <<: *postgres-env
+    volumes:
+      - pg-3:/home/postgres/pgdata
+
+  mongo-1:
+    <<: *mongo
+    hostname: mongo-1
+    environment:
+      MONGO_REPLICA_KEY: ${MONGO_REPLICA_KEY:-ZmlyZXdpc2VEZW1vUmVwbGljYUtleQ}
+      # Só o primeiro nó cria o utilizador; os outros recebem-no pela replicação.
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER:-firewise}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:-firewise_mongo_demo}
+    volumes:
+      - mongo-1:/data/db
+
+  mongo-2:
+    <<: *mongo
+    hostname: mongo-2
+    environment:
+      MONGO_REPLICA_KEY: ${MONGO_REPLICA_KEY:-ZmlyZXdpc2VEZW1vUmVwbGljYUtleQ}
+    volumes:
+      - mongo-2:/data/db
+
+  mongo-3:
+    <<: *mongo
+    hostname: mongo-3
+    environment:
+      MONGO_REPLICA_KEY: ${MONGO_REPLICA_KEY:-ZmlyZXdpc2VEZW1vUmVwbGljYUtleQ}
+    volumes:
+      - mongo-3:/data/db
+
+  # Tarefa única: cria o replica set na primeira vez e termina.
+  mongo-init:
+    image: mongo:7.0
+    networks: [app-net]
+    environment:
+      MONGO_USER: ${MONGO_USER:-firewise}
+      MONGO_PASSWORD: ${MONGO_PASSWORD:-firewise_mongo_demo}
+    configs:
+      - source: mongo-init
+        target: /mongo-init.js
+    entrypoint:
+      - bash
+      - -c
+      - exec mongosh --quiet --host mongo-1 -u "$$MONGO_USER" -p "$$MONGO_PASSWORD" --authenticationDatabase admin /mongo-init.js
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+
+networks:
+  app-net:
+    driver: overlay
+
+configs:
+  haproxy:
+    file: ./deploy/haproxy.cfg
+  mongo-init:
+    file: ./deploy/mongo-init.js
+
+volumes:
+  etcd-1:
+  etcd-2:
+  etcd-3:
+  pg-1:
+  pg-2:
+  pg-3:
+  mongo-1:
+  mongo-2:
+  mongo-3:

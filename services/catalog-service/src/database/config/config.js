@@ -1,17 +1,10 @@
-import path from 'path';
-import { fileURLToPath } from 'url';
-import dotenv from 'dotenv';
+// Usado apenas pelo sequelize-cli. Em execução, cada serviço migra a sua base de dados ao arrancar.
+import 'dotenv/config';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: path.resolve(__dirname, '..', '..', '.env') });
-
-export default {
-  development: {
-    username: process.env.POSTGRES_USER,
-    password: process.env.POSTGRES_PASSWORD,
-    database: process.env.POSTGRES_DB,
-    host: process.env.DB_HOST || 'localhost',
-    port: 5432,
-    dialect: 'postgres',
-  },
+const config = {
+  use_env_variable: 'DATABASE_URL',
+  dialect: 'postgres',
+  seederStorage: 'sequelize',
 };
+
+export default { development: config, production: config };

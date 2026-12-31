@@ -40,6 +40,19 @@ app.get("/health", (_req, res) => {
   res.status(200).json({ status: "ok", service: "api-gateway" });
 });
 
+// Índice da API: ponto de partida para a demonstração.
+app.get("/", (_req, res) => {
+  res.status(200).json({
+    service: "api-gateway",
+    docs: ["auth", "catalog", "game", "progress", "content"].map((name) => `/api/${name}/api-docs/`),
+    graphql: "/api/catalog/graphql",
+  });
+});
+
 app.use(proxyRoutes);
+
+app.use((req, res) => {
+  res.status(404).json({ message: "Route not found.", requestId: req.requestId });
+});
 
 export default app;

@@ -30,8 +30,6 @@ services/<serviço>/src/
 | game-service | `properties`, `terrainBlocks`, `inventory` |
 | progress-service | `badges`, `userBadges` |
 
-As Tags ainda não estão implementadas. O serializer existe, mas só alimenta o contrato previsto, assinalado no Swagger com `[Não implementado]`.
-
 ## Como funciona
 
 `defineResource("Badge", { ... })` devolve:
@@ -42,7 +40,7 @@ As Tags ainda não estão implementadas. O serializer existe, mas só alimenta o
 | `serialize(entity)` / `serializeMany(entities)` | Respostas |
 | `parseCreate(body)` / `parseUpdate(body)` | Corpo do `POST` / `PUT` |
 
-Os serializers filtram campos, mas **não validam** valores. A validação continua nos controllers, nos services e nos modelos.
+Os serializers filtram campos, mas **não validam** valores. A validação continua nos controllers, nos services e nos modelos. Os erros são convertidos em códigos HTTP por `shared/errors`.
 
 O `auth.serializer.js` não usa `defineResource`, porque o registo e o login não são um CRUD.
 
@@ -90,7 +88,7 @@ Exemplo com um recurso `missions` no progress-service.
    return res.status(201).json(missionSerializer.serialize(created));
    ```
 
-   Nos erros, usa `errorBody("mensagem")`, também exportado por `shared/serializers`.
+   Nos erros, usa `sendError(req, res, error)`, de `src/middlewares/errors.js`.
 
 4. Acrescenta os endpoints a `paths`, em `src/docs/openapi.json`. O caminho não inclui `/api/progress`:
 
@@ -117,7 +115,7 @@ Exemplo com um recurso `missions` no progress-service.
    }
    ```
 
-   Respostas de erro disponíveis: `BadRequest`, `Unauthorized`, `Forbidden`, `NotFound` e `InternalError`.
+   Respostas de erro disponíveis: `BadRequest`, `Unauthorized`, `Forbidden`, `NotFound`, `Conflict`, `ServiceUnavailable` e `InternalError`.
 
 Para **mudar um campo** de um recurso existente, edita só o serializer (e o modelo): a API e o Swagger acompanham. Para **adicionar um endpoint** a um recurso existente, bastam os passos 3 e 4.
 

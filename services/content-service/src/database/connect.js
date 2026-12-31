@@ -1,14 +1,12 @@
 import mongoose from 'mongoose';
+import { retry } from '../../../../shared/database/retry.js';
 
-export async function connectMongo() {
+export async function connectMongo(logger) {
   const uri = process.env.MONGO_URL;
+  if (!uri) throw new Error('MONGO_URL is not defined');
 
-  if (!uri) {
-    throw new Error('MONGO_URI is not defined in environment variables.');
-  }
-
-  await mongoose.connect(uri);
-  console.log('MongoDB connected successfully.');
+  await retry(() => mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 }), { logger, attempts: 30 });
+  logger.info('MongoDB connected');
 }
 
 export { mongoose };

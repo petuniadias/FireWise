@@ -1,4 +1,5 @@
 import { DataTypes } from 'sequelize';
+import { ROLES } from '../../../../../shared/auth/index.js';
 
 export default (sequelize) => {
   const User = sequelize.define(
@@ -22,7 +23,8 @@ export default (sequelize) => {
       role: {
         type: DataTypes.STRING,
         allowNull: false,
-        defaultValue: 'player',
+        defaultValue: ROLES.PLAYER,
+        validate: { isIn: [Object.values(ROLES)] },
       },
       coins: {
         type: DataTypes.INTEGER,

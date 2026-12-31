@@ -11,7 +11,7 @@ function extractList(data, key) {
 
 function normalizeQuestions(raw = []) {
   return raw.map((q, idx) => ({
-    id: q.id ?? `q-${idx}`,
+    id: q._id ?? q.id ?? `q-${idx}`,
     text: q.text ?? "",
     topic: q.topic ?? "",
     explanation: q.explanation ?? "",
@@ -21,7 +21,7 @@ function normalizeQuestions(raw = []) {
 
 function normalizeEvents(raw = []) {
   return raw.map((ev, idx) => ({
-    id: ev.id ?? `ev-${idx}`,
+    id: ev._id ?? ev.id ?? `ev-${idx}`,
     description: ev.description ?? "",
     options: Array.isArray(ev.options) ? ev.options : [],
   }));

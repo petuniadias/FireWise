@@ -53,6 +53,7 @@ function Shop() {
   const loadProgress = useProgressStore((s) => s.loadProgress);
   const spendCoins = useProgressStore((s) => s.spendCoins);
   const addToInventory = useGameStore((s) => s.addToInventory);
+  const loadGameState = useGameStore((s) => s.loadGameState);
 
   const [message, setMessage] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
@@ -62,8 +63,12 @@ function Shop() {
   }, [loadItems]);
 
   useEffect(() => {
-    if (user?.id) loadProgress(user.id);
-  }, [user?.id, loadProgress]);
+    if (user?.id) {
+      loadProgress(user.id);
+      // Load the saved inventory first, so it does not replace what is bought here.
+      loadGameState(user.id);
+    }
+  }, [user?.id, loadProgress, loadGameState]);
 
   const selected = useMemo(
     () => items.find((i) => i.id === selectedItemId) ?? items[0],

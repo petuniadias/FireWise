@@ -7,7 +7,7 @@ function getSecret() {
   return process.env.JWT_SECRET;
 }
 
-export function signToken(payload, expiresIn = "15m") {
+export function signToken(payload, expiresIn = process.env.JWT_EXPIRES_IN || "15m") {
   return jwt.sign(payload, getSecret(), {
     expiresIn,
     algorithm: "HS256",

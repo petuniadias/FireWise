@@ -33,8 +33,7 @@ function Profile() {
   const navigate = useNavigate();
 
   const user = useAuthStore((s) => s.user);
-  const authLoading = useAuthStore((s) => s.loading);
-  const updateProfile = useAuthStore((s) => s.updateProfile);
+  const updateLocalProfile = useAuthStore((s) => s.updateLocalProfile);
 
   const badges = useProgressStore((s) => s.badges);
   const loadProgress = useProgressStore((s) => s.loadProgress);
@@ -44,9 +43,8 @@ function Profile() {
   const setDark = useThemeStore((s) => s.setDark);
   const setNotifications = useThemeStore((s) => s.setNotifications);
 
-  const [form, setForm] = useState({ name: "", email: "" });
+  const [form, setForm] = useState({ name: "" });
   const [settings, setSettings] = useState({ dark, notifications });
-  const [saveError, setSaveError] = useState(null);
   const [savedNotice, setSavedNotice] = useState(false);
 
   useEffect(() => {
@@ -60,13 +58,9 @@ function Profile() {
   if (!user) return <p>Please log in.</p>;
 
   const currentName = user.name ?? user.email?.split("@")[0] ?? "";
-  const currentEmail = user.email ?? "";
 
   const trimmedName = form.name.trim();
-  const trimmedEmail = form.email.trim();
-  const nameChanged = trimmedName !== "" && trimmedName !== currentName;
-  const emailChanged = trimmedEmail !== "" && trimmedEmail !== currentEmail;
-  const hasChanges = nameChanged || emailChanged;
+  const hasChanges = trimmedName !== "" && trimmedName !== currentName;
 
   const settingsChanged =
     settings.dark !== dark || settings.notifications !== notifications;
@@ -76,25 +70,10 @@ function Profile() {
     setNotifications(settings.notifications);
   };
 
-  const handleSave = async () => {
-    setSaveError(null);
-    setSavedNotice(false);
-
-    if (emailChanged && !trimmedEmail.includes("@")) {
-      setSaveError("Please enter a valid email address.");
-      return;
-    }
-
-    try {
-      await updateProfile({
-        name: nameChanged ? trimmedName : undefined,
-        email: emailChanged ? trimmedEmail : undefined,
-      });
-      setForm({ name: "", email: "" });
-      setSavedNotice(true);
-    } catch (err) {
-      setSaveError(err?.message || "Failed to update profile.");
-    }
+  const handleSave = () => {
+    updateLocalProfile({ name: trimmedName });
+    setForm({ name: "" });
+    setSavedNotice(true);
   };
 
   return (
@@ -154,31 +133,24 @@ function Profile() {
             >
               Name
             </Input>
-            <Input
-              placeholder={currentEmail}
-              value={form.email}
-              onChange={(e) => {
-                setSavedNotice(false);
-                setForm((f) => ({ ...f, email: e.target.value }));
-              }}
-            >
-              E-mail
-            </Input>
+            <div className="flex flex-col gap-1">
+              <p>E-mail</p>
+              <p className="text-gray-500 break-all">{user.email}</p>
+            </div>
             <div className="flex justify-between items-center">
               <Button variant="dark" fullWidth={false} RightIcon={ArrowLeft} />
               <CharacterAvatar characterId={user.character} />
               <Button variant="dark" fullWidth={false} RightIcon={ArrowRight} />
             </div>
-            {saveError && <p className="text-sm text-red-500">{saveError}</p>}
             {savedNotice && (
               <p className="text-sm text-green-600">Profile updated.</p>
             )}
             <Button
-              variant={hasChanges && !authLoading ? "default" : "disabled"}
-              disabled={!hasChanges || authLoading}
+              variant={hasChanges ? "default" : "disabled"}
+              disabled={!hasChanges}
               onClick={handleSave}
             >
-              {authLoading ? "Saving..." : "Save"}
+              Save
             </Button>
           </Card>
         </TabPanel>

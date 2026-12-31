@@ -12,6 +12,12 @@ const BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:3000").repla
 const USE_OFFLINE_FALLBACK =
   import.meta.env.VITE_OFFLINE_FALLBACK === "true";
 const USER_KEY = "user";
+const PROFILES_KEY = "profiles";
+
+let onSessionExpired = () => {};
+export const setSessionExpiredHandler = (handler) => {
+  onSessionExpired = handler;
+};
 
 const extractToken = (user) =>
   user?.token ?? user?.accessToken ?? user?.data?.token ?? null;
@@ -29,6 +35,23 @@ export const storage = {
   },
   clearUser() {
     localStorage.removeItem(USER_KEY);
+  },
+  // Name and character are not stored by the API, so they are kept here per user.
+  getProfile(userId) {
+    try {
+      return JSON.parse(localStorage.getItem(PROFILES_KEY))?.[userId] ?? {};
+    } catch {
+      return {};
+    }
+  },
+  setProfile(userId, profile) {
+    let profiles = {};
+    try {
+      profiles = JSON.parse(localStorage.getItem(PROFILES_KEY)) ?? {};
+    } catch {
+      // Corrupted data: start again.
+    }
+    localStorage.setItem(PROFILES_KEY, JSON.stringify({ ...profiles, [userId]: profile }));
   },
 };
 
@@ -49,8 +72,9 @@ export async function request(endpoint, { body, headers, ...options } = {}) {
     res.status === 204 ? null : await res.json().catch(() => null);
 
   if (!res.ok) {
-    if (res.status === 401) {
+    if (res.status === 401 && token) {
       storage.clearUser();
+      onSessionExpired();
     }
     throw new Error(data?.message || `Request failed (${res.status})`);
   }
@@ -79,22 +103,13 @@ export const registerUser = (payload) => {
 };
 
 export const fetchStaticDb = async () => mockData.db;
-export const getItems = () => fromApi(mockData.items, "/api/catalog/items");
-export const getUsers = () => fromApi(mockData.users, "/api/users");
 export const getCatalogItems = (params = "") =>
   fromApi(mockData.items, `/api/catalog/items${params}`);
 export const getQuestions = () =>
   fromApi(mockData.questions, "/api/content/questions");
 export const getEvents = () => fromApi(mockData.events, "/api/content/events");
 
-export const getCurrentUser = () => request("/api/auth/me");
-export const updateProfile = (userId, payload) =>
-  request(`/api/users/${userId}`, { method: "PATCH", body: payload });
 export const getBadges = () => fromApi([], "/api/progress/badges");
-export const getUserBadges = (userId) =>
-  fromApi([], `/api/progress/user-badges/${userId}`);
 export const getProperties = () => fromApi([], "/api/game/properties");
-export const getTerrainBlocks = () => fromApi([], "/api/game/terrain-blocks");
-export const updateTerrainBlock = (id, payload) =>
-  request(`/api/game/terrain-blocks/${id}`, { method: "PATCH", body: payload });
+export const getTerrainBlocks = () => fromApi([], "/api/game/terrainBlocks");
 export const getInventory = () => fromApi([], "/api/game/inventory");
