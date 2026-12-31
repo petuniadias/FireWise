@@ -1,7 +1,23 @@
 import { create } from "zustand";
-import { storage, loginUser, registerUser } from "../lib/api";
+import {
+  storage,
+  loginUser,
+  registerUser,
+  updateProfile as updateProfileApi,
+} from "../lib/api";
 
-export const useAuthStore = create((set) => ({
+const normalizeAuthUser = (data) => {
+  if (!data) return null;
+  if (data.user) {
+    return {
+      ...data.user,
+      token: data.token ?? data.accessToken ?? data.user.token,
+    };
+  }
+  return data;
+};
+
+export const useAuthStore = create((set, get) => ({
   user: storage.getUser(),
   loading: false,
   error: null,
@@ -10,9 +26,10 @@ export const useAuthStore = create((set) => ({
     set({ loading: true, error: null });
     try {
       const data = await registerUser({ email, password });
-      storage.setUser(data);
-      set({ user: data, loading: false });
-      return data;
+      const user = normalizeAuthUser(data);
+      storage.setUser(user);
+      set({ user, loading: false });
+      return user;
     } catch (err) {
       set({ error: err.message, loading: false });
       throw err;
@@ -23,25 +40,42 @@ export const useAuthStore = create((set) => ({
     set({ loading: true, error: null });
     try {
       const data = await loginUser({ email, password });
-      storage.setUser(data);
-      set({ user: data, loading: false });
-      return data;
+      const user = normalizeAuthUser(data);
+      storage.setUser(user);
+      set({ user, loading: false });
+      return user;
     } catch (err) {
       set({ error: err.message, loading: false });
       throw err;
     }
   },
 
-  updateProfile: ({ name, email }) => {
-    set((state) => {
+  updateProfile: async ({ name, email }) => {
+    const currentUser = get().user;
+    if (!currentUser?.id) {
+      throw new Error("Missing user ID");
+    }
+
+    const payload = {
+      ...(name && { name }),
+      ...(email && { email }),
+    };
+
+    set({ loading: true, error: null });
+    try {
+      const updated = await updateProfileApi(currentUser.id, payload);
       const user = {
-        ...state.user,
-        ...(name && { name }),
-        ...(email && { email }),
+        ...currentUser,
+        ...(updated?.user ?? updated ?? payload),
+        token: currentUser.token,
       };
       storage.setUser(user);
-      return { user };
-    });
+      set({ user, loading: false });
+      return user;
+    } catch (err) {
+      set({ error: err.message, loading: false });
+      throw err;
+    }
   },
 
   logout: () => {

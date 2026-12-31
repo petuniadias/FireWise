@@ -18,6 +18,16 @@ function Login() {
   const login = useAuthStore((s) => s.login);
   const loading = useAuthStore((s) => s.loading);
 
+  function clearFieldError(field) {
+    setErrors((prev) => {
+      if (!prev[field] && !prev.form) return prev;
+      const next = { ...prev };
+      delete next[field];
+      delete next.form;
+      return next;
+    });
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     const validationErrors = validateLogin({ email, password });
@@ -26,9 +36,9 @@ function Login() {
 
     try {
       await login({ email: email.trim(), password });
-      navigate("/game");
+      navigate("/game", { replace: true });
     } catch (err) {
-      setErrors({ form: err.message });
+      setErrors({ form: err?.message || "Failed to log in" });
     }
   }
 
@@ -37,10 +47,13 @@ function Login() {
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <h2 className="h2">Login</h2>
 
-        <Input 
+        <Input
           id="email"
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            clearFieldError("email");
+          }}
           error={errors.email}
         >
           Email
@@ -52,7 +65,10 @@ function Login() {
           type="password"
           passwordToggle
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            clearFieldError("password");
+          }}
           error={errors.password}
         >
           Password
@@ -65,12 +81,15 @@ function Login() {
           <Link to="/forgot-password" className="underline">Forgot Password?</Link>
         </p>
 
-        <Button type="submit" disabled={loading}>{loading ? "Logging in..." : "Log in"}</Button>
+        <Button type="submit" disabled={loading}>
+          {loading ? "Logging in..." : "Log in"}
+        </Button>
 
-        <p className="self-center text-center text-gray-400">Don't have an account? <Link to="/signup" className="underline">Sign up</Link></p>
+        <p className="self-center text-center text-gray-400">
+          Don't have an account? <Link to="/signup" className="underline">Sign up</Link>
+        </p>
       </form>
     </Card>
-
   );
 }
 

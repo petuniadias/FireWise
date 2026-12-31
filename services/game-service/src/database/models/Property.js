@@ -15,6 +15,11 @@ export default (sequelize) => {
         allowNull: false,
         unique: true,
       },
+      coins: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 0,
+      },
     },
     {
       tableName: 'properties',

@@ -1,4 +1,6 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
+import { Link } from "react-router-dom";
+
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import ProgressBar from "../components/ui/ProgressBar";
@@ -7,13 +9,24 @@ import Inventory from "../components/Inventory";
 import { calculateGridFireRisk, applyFireThreshold } from "../utils/fireRisk";
 
 import { WEATHER_METRICS } from "../constants/game.js";
-import { Link } from "react-router-dom";
 
+import { useAuthStore } from "../store/useAuthStore";
 import { useGameStore } from "../store/useGameStore";
 
 function Game() {
+  const user = useAuthStore((s) => s.user);
+
   const weather = useGameStore((s) => s.weather);
   const blocks = useGameStore((s) => s.blocks);
+  const loading = useGameStore((s) => s.loading);
+  const error = useGameStore((s) => s.error);
+  const loadGameState = useGameStore((s) => s.loadGameState);
+
+  useEffect(() => {
+    if (user?.id) {
+      loadGameState(user.id);
+    }
+  }, [user?.id, loadGameState]);
 
   const { totalFireRisk, gameBlocks } = useMemo(() => {
     const risk = calculateGridFireRisk(blocks, weather);
@@ -25,6 +38,12 @@ function Game() {
 
   return (
     <div className="w-full flex flex-col gap-6">
+      {error && (
+        <Card className="border border-red-300 text-sm text-red-600">
+          {error}
+        </Card>
+      )}
+
       <Card className="flex flex-col gap-6">
         <ProgressBar value={totalFireRisk} />
         <div className="flex flex-col gap-3">
@@ -35,7 +54,7 @@ function Game() {
                 <div>{label}</div>
               </div>
               <div>
-                {weather[key]} {unit}
+                {weather?.[key] ?? 0} {unit}
               </div>
             </div>
           ))}
@@ -46,7 +65,11 @@ function Game() {
         <Button variant="outlined">Store</Button>
       </Link>
 
-      <TerrainGrid blocks={gameBlocks} cols={5} />
+      {loading && blocks.length === 0 ? (
+        <Card className="text-sm text-gray-500">Loading terrain...</Card>
+      ) : (
+        <TerrainGrid blocks={gameBlocks} cols={5} />
+      )}
 
       <Inventory />
     </div>

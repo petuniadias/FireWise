@@ -31,6 +31,7 @@ function Profile() {
   const navigate = useNavigate();
 
   const user = useAuthStore((s) => s.user);
+  const authLoading = useAuthStore((s) => s.loading);
   const updateProfile = useAuthStore((s) => s.updateProfile);
 
   const badges = useProgressStore((s) => s.badges);
@@ -43,6 +44,8 @@ function Profile() {
 
   const [form, setForm] = useState({ name: "", email: "" });
   const [settings, setSettings] = useState({ dark, notifications });
+  const [saveError, setSaveError] = useState(null);
+  const [savedNotice, setSavedNotice] = useState(false);
 
   useEffect(() => {
     setSettings({ dark, notifications });
@@ -71,14 +74,25 @@ function Profile() {
     setNotifications(settings.notifications);
   };
 
-  const handleSave = () => {
-    if (emailChanged && !trimmedEmail.includes("@")) return;
+  const handleSave = async () => {
+    setSaveError(null);
+    setSavedNotice(false);
 
-    updateProfile({
-      name: nameChanged ? trimmedName : undefined,
-      email: emailChanged ? trimmedEmail : undefined,
-    });
-    setForm({ name: "", email: "" });
+    if (emailChanged && !trimmedEmail.includes("@")) {
+      setSaveError("Please enter a valid email address.");
+      return;
+    }
+
+    try {
+      await updateProfile({
+        name: nameChanged ? trimmedName : undefined,
+        email: emailChanged ? trimmedEmail : undefined,
+      });
+      setForm({ name: "", email: "" });
+      setSavedNotice(true);
+    } catch (err) {
+      setSaveError(err?.message || "Failed to update profile.");
+    }
   };
 
   return (
@@ -131,14 +145,20 @@ function Profile() {
             <Input
               placeholder={currentName}
               value={form.name}
-              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+              onChange={(e) => {
+                setSavedNotice(false);
+                setForm((f) => ({ ...f, name: e.target.value }));
+              }}
             >
               Name
             </Input>
             <Input
               placeholder={currentEmail}
               value={form.email}
-              onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+              onChange={(e) => {
+                setSavedNotice(false);
+                setForm((f) => ({ ...f, email: e.target.value }));
+              }}
             >
               E-mail
             </Input>
@@ -147,12 +167,16 @@ function Profile() {
               <CharacterAvatar />
               <Button variant="dark" fullWidth={false} RightIcon={ArrowRight} />
             </div>
+            {saveError && <p className="text-sm text-red-500">{saveError}</p>}
+            {savedNotice && (
+              <p className="text-sm text-green-600">Profile updated.</p>
+            )}
             <Button
-              variant={hasChanges ? "default" : "disabled"}
-              disabled={!hasChanges}
+              variant={hasChanges && !authLoading ? "default" : "disabled"}
+              disabled={!hasChanges || authLoading}
               onClick={handleSave}
             >
-              Save
+              {authLoading ? "Saving..." : "Save"}
             </Button>
           </Card>
         </TabPanel>
