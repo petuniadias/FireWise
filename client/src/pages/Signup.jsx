@@ -27,7 +27,7 @@ function Signup() {
 
     try {
       await signup({ email: email.trim(), password });
-      navigate("/");
+      navigate("/onboarding");
     } catch (err) {
       setErrors({ form: err.message });
     }

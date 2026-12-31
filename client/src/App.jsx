@@ -12,6 +12,7 @@ import Shop from "./pages/Shop";
 import Profile from "./pages/Profile";
 import Badges from "./pages/Badges";
 import EmptyState from "./pages/EmptyState";
+import Onboarding from "./pages/Onboarding";
 
 import { useThemeStore } from "./store/useThemeStore";
 
@@ -31,6 +32,7 @@ function App() {
         <Route path="/forgot-password" element={<ForgotPassword />} />
 
         <Route element={<ProtectedRoute />}>
+          <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/game" element={<Game />} />
           <Route path="/shop" element={<Shop />} />
           <Route path="/profile" element={<Profile />} />

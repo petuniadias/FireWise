@@ -18,11 +18,13 @@ import {
   PROFILE_SETTING_ROWS,
   PROFILE_TABS,
 } from "../constants/profile";
+import { getCharacter } from "../constants/onboarding";
 
-function CharacterAvatar() {
+function CharacterAvatar({ characterId }) {
+  const character = getCharacter(characterId);
   return (
     <div className="w-36">
-      <img className="w-full h-auto object-contain" src={CHARACTER} alt="" />
+      <img className={`w-full h-auto object-contain ${character.className}`} src={character.src ?? CHARACTER} alt="" />
     </div>
   );
 }
@@ -83,7 +85,7 @@ function Profile() {
   return (
     <div className="w-full flex flex-col gap-6">
       <Card className="flex flex-col items-center gap-3">
-        <CharacterAvatar />
+        <CharacterAvatar characterId={user.character} />
         <h2>{currentName}</h2>
       </Card>
 
@@ -138,7 +140,7 @@ function Profile() {
             </Input>
             <div className="flex justify-between items-center">
               <Button variant="dark" fullWidth={false} RightIcon={ArrowLeft} />
-              <CharacterAvatar />
+              <CharacterAvatar characterId={user.character} />
               <Button variant="dark" fullWidth={false} RightIcon={ArrowRight} />
             </div>
             <Button

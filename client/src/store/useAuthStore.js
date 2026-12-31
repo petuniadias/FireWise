@@ -32,12 +32,14 @@ export const useAuthStore = create((set) => ({
     }
   },
 
-  updateProfile: ({ name, email }) => {
+  updateProfile: ({ name, email, character, onboarded }) => {
     set((state) => {
       const user = {
         ...state.user,
         ...(name && { name }),
         ...(email && { email }),
+        ...(character && { character }),
+        ...(onboarded !== undefined && { onboarded }),
       };
       storage.setUser(user);
       return { user };
