@@ -8,6 +8,7 @@ import { Tabs, TabList, Tab, TabPanel } from "../components/Tabs";
 import Tag from "../components/ui/Tag.jsx";
 import Input from "../components/ui/Input.jsx";
 
+import { useAuthStore } from "../store/useAuthStore";
 import { useGameStore } from "../store/useGameStore";
 import { useCatalogStore } from "../store/useCatalogStore";
 import { useProgressStore } from "../store/useProgressStore";
@@ -30,7 +31,7 @@ function ItemGrid({ items, selectedId, onSelect }) {
             item.id === selectedId ? "bg-gray-200 dark:bg-neutral-800" : ""
           }`}
         >
-          <img src={DEFAULT_ITEM_IMAGE} alt="" className="w-1/2 object-contain" />
+          <img src={item.image || DEFAULT_ITEM_IMAGE} alt={item.name || ""} className="w-1/2 object-contain" />
           <span className="text-xs">{item.name}</span>
         </button>
       ))}
@@ -39,12 +40,17 @@ function ItemGrid({ items, selectedId, onSelect }) {
 }
 
 function Shop() {
+  const user = useAuthStore((s) => s.user);
+
   const items = useCatalogStore((s) => s.items);
+  const loading = useCatalogStore((s) => s.loading);
+  const error = useCatalogStore((s) => s.error);
   const selectedItemId = useCatalogStore((s) => s.selectedItemId);
   const selectItem = useCatalogStore((s) => s.selectItem);
   const loadItems = useCatalogStore((s) => s.loadItems);
 
   const coins = useProgressStore((s) => s.coins);
+  const loadProgress = useProgressStore((s) => s.loadProgress);
   const spendCoins = useProgressStore((s) => s.spendCoins);
   const addToInventory = useGameStore((s) => s.addToInventory);
 
@@ -54,6 +60,10 @@ function Shop() {
   useEffect(() => {
     loadItems();
   }, [loadItems]);
+
+  useEffect(() => {
+    if (user?.id) loadProgress(user.id);
+  }, [user?.id, loadProgress]);
 
   const selected = useMemo(
     () => items.find((i) => i.id === selectedItemId) ?? items[0],
@@ -65,7 +75,7 @@ function Shop() {
     if (!selected.purchasable) return setMessage("This item is not for sale.");
     if (!spendCoins(selected.price)) return setMessage("Not enough coins.");
 
-    addToInventory(toInventoryItem(selected, DEFAULT_ITEM_IMAGE));
+    addToInventory(toInventoryItem(selected, selected.image || DEFAULT_ITEM_IMAGE));
     setMessage(`Bought ${selected.name}!`);
   };
 
@@ -76,13 +86,19 @@ function Shop() {
 
   return (
     <div className="w-full flex flex-col xl:grid xl:grid-cols-[1fr_2fr] gap-6">
+      {error && (
+        <Card className="xl:col-span-2 border border-red-300 text-sm text-red-600">
+          {error}
+        </Card>
+      )}
+
       {selected && (
         <Card className="flex flex-col gap-6 items-center w-full h-fit">
           <div className="w-full">
             <h2>{selected.name}</h2>
             <p>{selected.description}</p>
           </div>
-          <img src={DEFAULT_ITEM_IMAGE} className="w-64" alt="" />
+          <img src={selected.image || DEFAULT_ITEM_IMAGE} className="w-64" alt={selected.name || ""} />
           <div className="w-full flex flex-col gap-3">
             <Tag label={selected.type} />
 
@@ -134,22 +150,26 @@ function Shop() {
             </Button>
           </div>
 
-          {SHOP_TABS.map(({ value, type }) => {
-            const tabItems = filterCatalogItems(items, {
-              type,
-              query: searchQuery,
-            });
+          {loading && items.length === 0 ? (
+            <p className="text-sm text-gray-500">Loading items...</p>
+          ) : (
+            SHOP_TABS.map(({ value, type }) => {
+              const tabItems = filterCatalogItems(items, {
+                type,
+                query: searchQuery,
+              });
 
-            return (
-              <TabPanel key={value} value={value}>
-                <ItemGrid
-                  items={tabItems}
-                  selectedId={selected?.id}
-                  onSelect={handleSelect}
-                />
-              </TabPanel>
-            );
-          })}
+              return (
+                <TabPanel key={value} value={value}>
+                  <ItemGrid
+                    items={tabItems}
+                    selectedId={selected?.id}
+                    onSelect={handleSelect}
+                  />
+                </TabPanel>
+              );
+            })
+          )}
         </Tabs>
       </div>
     </div>

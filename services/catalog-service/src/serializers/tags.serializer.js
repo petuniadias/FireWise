@@ -2,7 +2,6 @@ import { defineResource, timestamps } from "../../../../shared/serializers/index
 
 const fields = {
   name: { type: "string", example: "Autóctone" },
-  image: { type: "string", example: "/tags/autoctone.png" },
 };
 
 // TODO: usar no controller quando o TagsService estiver implementado.
@@ -14,5 +13,5 @@ export const tagSerializer = defineResource("Tag", {
     ...timestamps,
   },
   create: fields,
-  required: ["name", "image"],
+  required: ["name"],
 });

@@ -1,6 +1,14 @@
 import { create } from "zustand";
 import { getQuestions, getEvents } from "../lib/api";
 
+function extractList(data, key) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.[key])) return data[key];
+  if (Array.isArray(data?.data?.[key])) return data.data[key];
+  if (Array.isArray(data?.data)) return data.data;
+  return [];
+}
+
 function normalizeQuestions(raw = []) {
   return raw.map((q, idx) => ({
     id: q.id ?? `q-${idx}`,
@@ -30,7 +38,9 @@ export const useContentStore = create((set, get) => ({
   setError: (error) => set({ error: error ?? null }),
 
   setQuestions: (questions) =>
-    set({ questions: normalizeQuestions(Array.isArray(questions) ? questions : []) }),
+    set({
+      questions: normalizeQuestions(Array.isArray(questions) ? questions : []),
+    }),
 
   setEvents: (events) =>
     set({ events: normalizeEvents(Array.isArray(events) ? events : []) }),
@@ -45,16 +55,34 @@ export const useContentStore = create((set, get) => ({
 
     set({ loading: true, error: null });
 
-    try {
-      const [qData, eData] = await Promise.all([getQuestions(), getEvents()]);
-      set({
-        questions: normalizeQuestions(Array.isArray(qData) ? qData : qData?.questions ?? []),
-        events: normalizeEvents(Array.isArray(eData) ? eData : eData?.events ?? []),
-        loading: false,
-        loadedAt: Date.now(),
-      });
-    } catch (err) {
-      set({ loading: false, error: err?.message || "Failed to load content" });
+    const [qRes, eRes] = await Promise.allSettled([
+      getQuestions(),
+      getEvents(),
+    ]);
+
+    const errors = [];
+    const nextState = { loading: false };
+
+    if (qRes.status === "fulfilled") {
+      nextState.questions = normalizeQuestions(extractList(qRes.value, "questions"));
+    } else {
+      errors.push(qRes.reason?.message || "Failed to load questions");
     }
+
+    if (eRes.status === "fulfilled") {
+      nextState.events = normalizeEvents(extractList(eRes.value, "events"));
+    } else {
+      errors.push(eRes.reason?.message || "Failed to load events");
+    }
+
+    if (qRes.status === "fulfilled" || eRes.status === "fulfilled") {
+      nextState.loadedAt = Date.now();
+    }
+
+    if (errors.length > 0) {
+      nextState.error = errors.join(" | ");
+    }
+
+    set(nextState);
   },
 }));

@@ -44,7 +44,7 @@ function ArrowButton({ label, Icon, onClick }) {
 function Onboarding() {
   const navigate = useNavigate();
   const user = useAuthStore((s) => s.user);
-  const updateProfile = useAuthStore((s) => s.updateProfile);
+  const updateLocalProfile = useAuthStore((s) => s.updateLocalProfile);
 
   const [step, setStep] = useState(0);
   const [characterIndex, setCharacterIndex] = useState(0);
@@ -66,7 +66,7 @@ function Onboarding() {
         return;
       }
       setError("");
-      updateProfile({ name: trimmed, character: character.id });
+      updateLocalProfile({ name: trimmed, character: character.id });
     }
 
     if (step < TOTAL_STEPS - 1) {
@@ -74,7 +74,7 @@ function Onboarding() {
       return;
     }
 
-    updateProfile({ onboarded: true });
+    updateLocalProfile({ onboarded: true });
     navigate("/game");
   }
 

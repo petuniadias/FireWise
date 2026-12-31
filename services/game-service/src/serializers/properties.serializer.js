@@ -8,6 +8,7 @@ export const propertySerializer = defineResource("Property", {
   response: {
     id: { type: "integer", example: 1 },
     ...fields,
+    coins: { type: "integer", example: 0 },
     ...timestamps,
   },
   create: fields,
