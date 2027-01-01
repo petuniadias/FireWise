@@ -1,18 +1,18 @@
 import TerrainBlock from "./TerrainBlock";
 import { useGameStore } from "../store/useGameStore";
 
-function TerrainGrid({ blocks = 50, cols = 5 }) {
+function TerrainGrid({ blocks = 50 }) {
   const placeItem = useGameStore((s) => s.placeItem);
   const removeHazard = useGameStore((s) => s.removeHazard);
-  const n_col = cols ?? 5;
   const items = Array.isArray(blocks)
     ? blocks
     : Array.from({ length: blocks ?? 50 }, (_, index) => ({ id: index }));
 
+  // Mobile: 5 columns. Desktop: 10 columns x 5 rows, as large as the parent's
+  // width and height allow (the parent must be a size container).
   return (
     <div
-      style={{ gridTemplateColumns: `repeat(${n_col}, minmax(0, 1fr))` }}
-      className="grid w-full border-t border-l border-primary *:border-t-0 *:border-l-0 *:border-r *:border-b *:border-primary"
+      className="grid grid-cols-5 md:grid-cols-10 w-full md:w-[min(100cqw,200cqh)] mx-auto border-t border-l border-primary *:border-t-0 *:border-l-0 *:border-r *:border-b *:border-primary"
     >
       {items.map((block, index) => (
         <TerrainBlock

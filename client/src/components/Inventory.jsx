@@ -8,17 +8,17 @@ function Inventory() {
   const emptySlots = Math.max(0, MIN_SLOTS - inventory.length);
 
   return (
-    <div>
-      <div className="flex flex-col gap-3 border border-primary p-3">
+    <div className="fixed inset-x-0 bottom-0 z-10 bg-surface md:static md:shrink-0">
+      <div className="flex flex-col gap-2 border border-primary p-3">
         <h5>Inventory</h5>
 
-        <div className="grid grid-cols-5 gap-2">
+        <div className="flex gap-2 overflow-x-auto">
           {inventory.map((item) => (
             <div
               key={item.id}
               draggable
               onDragStart={(e) => startItemDrag(e, item.id)}
-              className="relative aspect-square border border-primary rounded cursor-grab flex items-center justify-center"
+              className="relative size-14 shrink-0 border border-primary rounded cursor-grab flex items-center justify-center"
             >
               <img
                 src={item.image}
@@ -30,7 +30,7 @@ function Inventory() {
           ))}
 
           {Array.from({ length: emptySlots }, (_, i) => (
-            <div key={`empty-${i}`} className="aspect-square border border-primary/30 rounded" />
+            <div key={`empty-${i}`} className="size-14 shrink-0 border border-primary/30 rounded" />
           ))}
         </div>
       </div>
