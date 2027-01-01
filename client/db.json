@@ -168,9 +168,218 @@
           }
         },
         {
+          "text": "Offer to keep watch with them",
+          "outcome": "neutral",
+          "message": "Nothing caught fire this time, but it was a gamble.",
+          "consequence": {}
+        },
+        {
           "text": "Ignore it",
           "outcome": "negative",
           "message": "The fire got close to your land.",
+          "consequence": {
+            "fire_risk": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "description": "A group of hikers wants to camp on your land and light a campfire.",
+      "options": [
+        {
+          "text": "Let them camp, but without a fire",
+          "outcome": "positive",
+          "message": "They cook on the village grill instead and leave you a tip.",
+          "consequence": {
+            "coins": 15
+          }
+        },
+        {
+          "text": "Send them away",
+          "outcome": "neutral",
+          "message": "They leave. No risk, but no reward either.",
+          "consequence": {}
+        },
+        {
+          "text": "Let them light the campfire",
+          "outcome": "negative",
+          "message": "Embers and rubbish were left all over the terrain.",
+          "consequence": {
+            "hazards": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "description": "A heatwave is forecast for the next few days.",
+      "options": [
+        {
+          "text": "Clear dry vegetation early in the morning",
+          "outcome": "positive",
+          "message": "Less fuel on the ground means less risk when the heat arrives.",
+          "consequence": {
+            "hazards": -4,
+            "fire_risk": -5
+          }
+        },
+        {
+          "text": "Wait and follow the forecast",
+          "outcome": "neutral",
+          "message": "The heatwave turned out to be weaker than expected.",
+          "consequence": {}
+        },
+        {
+          "text": "Cut the grass with a machine at midday",
+          "outcome": "negative",
+          "message": "Sparks from metal blades can start fires in the hottest hours.",
+          "consequence": {
+            "fire_risk": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "description": "A shepherd offers to let their goats graze on your land.",
+      "options": [
+        {
+          "text": "Accept and guide the herd to the overgrown areas",
+          "outcome": "positive",
+          "message": "The goats ate the undergrowth, a natural way to reduce fuel.",
+          "consequence": {
+            "fire_risk": -10
+          }
+        },
+        {
+          "text": "Politely decline",
+          "outcome": "neutral",
+          "message": "The shepherd moves on to the next property.",
+          "consequence": {}
+        },
+        {
+          "text": "Chase the goats away",
+          "outcome": "negative",
+          "message": "The herd scattered and broke a fence you had to repair.",
+          "consequence": {
+            "coins": -10
+          }
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "description": "You smell smoke and see a thin column rising behind the hill.",
+      "options": [
+        {
+          "text": "Call 112 right away",
+          "outcome": "positive",
+          "message": "Firefighters arrived quickly and put it out while it was small.",
+          "consequence": {
+            "coins": 10,
+            "fire_risk": -5
+          }
+        },
+        {
+          "text": "Ask a neighbour what it is",
+          "outcome": "neutral",
+          "message": "Someone else had already called 112. You were lucky.",
+          "consequence": {}
+        },
+        {
+          "text": "Go and have a look on your own",
+          "outcome": "negative",
+          "message": "You lost precious time and put yourself in danger. The fire grew.",
+          "consequence": {
+            "fire_risk": 15
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "description": "The forestry association offers help creating a firebreak.",
+      "options": [
+        {
+          "text": "Pay for the work",
+          "outcome": "positive",
+          "message": "The strip without vegetation will slow down any fire.",
+          "consequence": {
+            "coins": -10,
+            "fire_risk": -15
+          }
+        },
+        {
+          "text": "Ask for more information first",
+          "outcome": "neutral",
+          "message": "They leave you a leaflet and promise to come back.",
+          "consequence": {}
+        },
+        {
+          "text": "Pile the cut branches beside the house",
+          "outcome": "negative",
+          "message": "Dry piles near buildings are dangerous fuel.",
+          "consequence": {
+            "hazards": 2,
+            "fire_risk": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "description": "Dark clouds gather and a thunderstorm is approaching.",
+      "options": [
+        {
+          "text": "Clear the gutters and store the rainwater",
+          "outcome": "positive",
+          "message": "The soil and your tanks are full of water.",
+          "consequence": {
+            "humidity": 15,
+            "temperature": -3
+          }
+        },
+        {
+          "text": "Stay inside until it passes",
+          "outcome": "neutral",
+          "message": "The storm moved away without much rain.",
+          "consequence": {}
+        },
+        {
+          "text": "Leave dry leaves piled under the trees",
+          "outcome": "negative",
+          "message": "Lightning struck nearby and the wind spread the leaves.",
+          "consequence": {
+            "hazards": 3,
+            "wind": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "description": "You find a letter from Uncle Carl with a map of the property.",
+      "options": [
+        {
+          "text": "Follow the map to the old water tank",
+          "outcome": "positive",
+          "message": "The tank still works! You used it to water the driest areas.",
+          "consequence": {
+            "humidity": 10,
+            "fire_risk": -5
+          }
+        },
+        {
+          "text": "Keep the letter in a drawer",
+          "outcome": "neutral",
+          "message": "The mystery will have to wait.",
+          "consequence": {}
+        },
+        {
+          "text": "Burn the letter outdoors",
+          "outcome": "negative",
+          "message": "A gust of wind carried the burning paper into the grass.",
           "consequence": {
             "fire_risk": 10
           }

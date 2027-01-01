@@ -28,7 +28,7 @@ export function calculateBlockFireRisk(block) {
   return Number(item.fire_risk ?? item.risk ?? 0);
 }
 
-export function calculateGridFireRisk(blocks = [], weather) {
+export function calculateGridFireRisk(blocks = [], weather, eventRisk = 0) {
   const weatherRisk = weather ? calculateWeatherFireRisk(weather) : 0;
   const blocksRisk =
     Array.isArray(blocks) && blocks.length > 0
@@ -38,7 +38,7 @@ export function calculateGridFireRisk(blocks = [], weather) {
       ) / blocks.length
       : 0;
 
-  return parseInt(Math.max(0, Math.min(100, weatherRisk + blocksRisk)));
+  return parseInt(Math.max(0, Math.min(100, weatherRisk + blocksRisk + eventRisk)));
 }
 
 export function applyFireThreshold(blocks, totalRisk, threshold = FIRE_THRESHOLD) {

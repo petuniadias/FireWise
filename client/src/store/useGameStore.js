@@ -4,6 +4,7 @@ import { fetchStaticDb } from "../lib/api";
 import { TOTAL_BLOCKS, DEFAULT_WEATHER, DEFAULT_ITEM_IMAGE } from "../constants/game";
 import { getNextWeather } from "../utils/weather";
 import { addRandomHazard } from "../utils/hazards";
+import { applyConsequence, fadeEventRisk } from "../utils/events";
 
 const INITIAL_BLOCKS = Array.from({ length: TOTAL_BLOCKS }, (_, index) => ({
   id: index + 1,
@@ -16,11 +17,19 @@ export const useGameStore = create(persist((set, get) => ({
   weather: DEFAULT_WEATHER,
   blocks: INITIAL_BLOCKS,
   totalFireRisk: 0,
+  eventFireRisk: 0,
   inventory: [],
 
   setWeather: (weather) => set({ weather }),
 
-  updateWeather: () => set((state) => ({ weather: getNextWeather(state.weather) })),
+  updateWeather: () =>
+    set((state) => ({
+      weather: getNextWeather(state.weather),
+      eventFireRisk: fadeEventRisk(state.eventFireRisk),
+    })),
+
+  applyEventConsequence: (consequence) =>
+    set((state) => applyConsequence(state, consequence)),
 
   spawnHazard: () => set((state) => ({ blocks: addRandomHazard(state.blocks) })),
 
@@ -91,5 +100,10 @@ export const useGameStore = create(persist((set, get) => ({
 }), {
   // Keeps the terrain when the page is reloaded
   name: "firewise-game",
-  partialize: ({ weather, blocks, inventory }) => ({ weather, blocks, inventory }),
+  partialize: ({ weather, blocks, inventory, eventFireRisk }) => ({
+    weather,
+    blocks,
+    inventory,
+    eventFireRisk,
+  }),
 }));

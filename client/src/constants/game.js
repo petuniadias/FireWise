@@ -43,6 +43,13 @@ export const HAZARDS = [
   { id: "dry-leaves", name: "Dry leaves", image: "/dry-leaves.png", fire_risk: 50 },
 ];
 
+// Random events: a new one appears after a random delay between these two
+export const EVENT_DELAY = { min: 30000, max: 60000 }; // ms
+export const EVENT_OPTIONS_COUNT = 3;
+
+// Limits for the temporary fire risk left by events. It fades by 1 on each weather update.
+export const EVENT_FIRE_RISK = { min: -20, max: 30 };
+
 // Images
 export const DEFAULT_ITEM_IMAGE = "/fire.png";
 export const DEFAULT_CHARACTER = "/character.png";

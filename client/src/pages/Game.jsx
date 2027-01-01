@@ -4,6 +4,7 @@ import Button from "../components/ui/Button";
 import ProgressBar from "../components/ui/ProgressBar";
 import TerrainGrid from "../components/TerrainGrid";
 import Inventory from "../components/Inventory";
+import RandomEvent from "../components/RandomEvent";
 import { calculateGridFireRisk, applyFireThreshold } from "../utils/fireRisk";
 
 import {
@@ -18,6 +19,7 @@ import { useGameStore } from "../store/useGameStore";
 function Game() {
   const weather = useGameStore((s) => s.weather);
   const blocks = useGameStore((s) => s.blocks);
+  const eventFireRisk = useGameStore((s) => s.eventFireRisk);
   const updateWeather = useGameStore((s) => s.updateWeather);
   const spawnHazard = useGameStore((s) => s.spawnHazard);
 
@@ -32,12 +34,12 @@ function Game() {
   }, [spawnHazard]);
 
   const { totalFireRisk, gameBlocks } = useMemo(() => {
-    const risk = calculateGridFireRisk(blocks, weather);
+    const risk = calculateGridFireRisk(blocks, weather, eventFireRisk);
     return {
       totalFireRisk: risk,
       gameBlocks: applyFireThreshold(blocks, risk),
     };
-  }, [blocks, weather]);
+  }, [blocks, weather, eventFireRisk]);
 
   return (
     <div className="w-full flex flex-col gap-6">
@@ -65,6 +67,8 @@ function Game() {
       <TerrainGrid blocks={gameBlocks} cols={5} />
 
       <Inventory />
+
+      <RandomEvent />
     </div>
   );
 }

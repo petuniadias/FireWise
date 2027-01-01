@@ -33,7 +33,8 @@ export const useProgressStore = create(persist((set, get) => ({
     }
   },
 
-  addCoins: (amount) => set((state) => ({ coins: state.coins + amount })),
+  // A negative amount takes coins away, but never below 0
+  addCoins: (amount) => set((state) => ({ coins: Math.max(0, state.coins + amount) })),
 
   spendCoins: (amount) => {
     const currentCoins = get().coins;
