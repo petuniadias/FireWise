@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, ArrowLeft } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import Toggle from "../components/ui/Toggle";
 import Input from "../components/ui/Input";
+import CharacterPicker, { CharacterAvatar } from "../components/CharacterPicker";
 import { Tabs, TabList, Tab, TabPanel } from "../components/Tabs";
 
 import { useAuthStore } from "../store/useAuthStore";
@@ -12,19 +13,11 @@ import { useProgressStore } from "../store/useProgressStore";
 import { useThemeStore } from "../store/useThemeStore";
 
 import {
-  CHARACTER,
   MAX_BADGE_LEVEL,
   PROFILE_SETTING_ROWS,
   PROFILE_TABS,
 } from "../constants/profile";
-
-function CharacterAvatar() {
-  return (
-    <div className="w-36">
-      <img className="w-full h-auto object-contain" src={CHARACTER} alt="" />
-    </div>
-  );
-}
+import { getCharacter } from "../constants/onboarding";
 
 function Profile() {
   const user = useAuthStore((s) => s.user);
@@ -38,7 +31,7 @@ function Profile() {
   const setDark = useThemeStore((s) => s.setDark);
   const setNotifications = useThemeStore((s) => s.setNotifications);
 
-  const [form, setForm] = useState({ name: "", email: "" });
+  const [form, setForm] = useState({ name: "", email: "", character: null });
   const [settings, setSettings] = useState({ dark, notifications });
 
   useEffect(() => {
@@ -58,7 +51,10 @@ function Profile() {
   const trimmedEmail = form.email.trim();
   const nameChanged = trimmedName !== "" && trimmedName !== currentName;
   const emailChanged = trimmedEmail !== "" && trimmedEmail !== currentEmail;
-  const hasChanges = nameChanged || emailChanged;
+  const currentCharacter = getCharacter(user.character).id;
+  const selectedCharacter = form.character ?? currentCharacter;
+  const characterChanged = selectedCharacter !== currentCharacter;
+  const hasChanges = nameChanged || emailChanged || characterChanged;
 
   const settingsChanged =
     settings.dark !== dark || settings.notifications !== notifications;
@@ -74,14 +70,15 @@ function Profile() {
     updateProfile({
       name: nameChanged ? trimmedName : undefined,
       email: emailChanged ? trimmedEmail : undefined,
+      character: selectedCharacter,
     });
-    setForm({ name: "", email: "" });
+    setForm({ name: "", email: "", character: null });
   };
 
   return (
     <div className="w-full flex flex-col gap-6">
       <Card className="flex flex-col items-center gap-3">
-        <CharacterAvatar />
+        <CharacterAvatar characterId={currentCharacter} />
         <h2>{currentName}</h2>
       </Card>
 
@@ -134,11 +131,10 @@ function Profile() {
             >
               E-mail
             </Input>
-            <div className="flex justify-between items-center">
-              <Button variant="dark" fullWidth={false} RightIcon={ArrowLeft} />
-              <CharacterAvatar />
-              <Button variant="dark" fullWidth={false} RightIcon={ArrowRight} />
-            </div>
+            <CharacterPicker
+              characterId={selectedCharacter}
+              onChange={(character) => setForm((f) => ({ ...f, character }))}
+            />
             <Button
               variant={hasChanges ? "default" : "disabled"}
               disabled={!hasChanges}

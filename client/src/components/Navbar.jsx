@@ -66,7 +66,7 @@ function Navbar() {
       )}
 
       {isQuestionsOpen && (
-        <Modal onClose={closeQuestions}>
+        <Modal onClose={closeQuestions} label="Quiz">
           <Questions onClose={closeQuestions} />
         </Modal>
       )}

@@ -7,6 +7,7 @@ import PopUp from "./PopUp";
 import { useProgressStore } from "../store/useProgressStore";
 import { MAX_QUIZ_COINS } from "../constants/game";
 
+// Content of the quiz modal: it has to be rendered inside a Modal
 function Questions({ onClose }) {
   const [selected, setSelected] = useState(null);
   const [score, setScore] = useState(0);
@@ -22,7 +23,7 @@ function Questions({ onClose }) {
 
   const question = questions[current];
 
-  if (!question) return null;
+  if (!question) return <p>No questions available.</p>;
 
   if (reward !== null) return <PopUp coins={reward} onClose={onClose} />;
 
@@ -50,47 +51,45 @@ function Questions({ onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      <div className="w-110 h-fit border border-primary bg-white p-3 flex flex-col gap-3">
-        <div className="flex gap-6">
-          <StepProgressBar totalSteps={questions.length} currentStep={current} />
-          <Button LeftIcon={LogOut} variant="dark" fullWidth={false} onClick={onClose}>Exit</Button>
-        </div>
-        <p>{question.text}</p>
-        <div className="flex flex-col gap-2">
-          {question.options.map((option, index) => {
-            const isSelected = selected === index;
-            const color = !answered
-              ? ""
-              : option.is_correct
-              ? "bg-green-200"
-              : isSelected
-              ? "bg-red-200"
-              : "";
-
-            return (
-              <div key={index} className="flex gap-2">
-                <div className={`flex items-center justify-center border border-black w-fit h-fill aspect-square ${color}`}>
-                  {String.fromCharCode(65 + index)}
-                </div>
-                <Button variant="dark" onClick={() => handleAnswer(index)}>{option.text}</Button>
-              </div>
-            );
-          })}
-        </div>
-        {answered && (
-          <div className="flex flex-col gap-2 border border-primary p-3">
-            <p>
-              {question.options[selected].is_correct ? "Correct!" : "Not quite."}
-            </p>
-            <p>{question.explanation}</p>
-            <Button variant="dark" onClick={handleNext}>
-              {current + 1 < questions.length ? "Next" : "Finish"}
-            </Button>
-          </div>
-        )}
+    <>
+      <div className="flex gap-6">
+        <StepProgressBar totalSteps={questions.length} currentStep={current} />
+        <Button LeftIcon={LogOut} variant="dark" fullWidth={false} onClick={onClose}>Exit</Button>
       </div>
-    </div>
+      <p>{question.text}</p>
+      <div className="flex flex-col gap-2">
+        {question.options.map((option, index) => {
+          const isSelected = selected === index;
+          const color = !answered
+            ? ""
+            : option.is_correct
+            ? "bg-green-200 text-neutral-900"
+            : isSelected
+            ? "bg-red-200 text-neutral-900"
+            : "";
+
+          return (
+            <div key={index} className="flex gap-2">
+              <div className={`flex items-center justify-center border border-black dark:border-neutral-300 w-11 shrink-0 ${color}`}>
+                {String.fromCharCode(65 + index)}
+              </div>
+              <Button variant="dark" className="shrink! whitespace-normal!" onClick={() => handleAnswer(index)}>{option.text}</Button>
+            </div>
+          );
+        })}
+      </div>
+      {answered && (
+        <div className="flex flex-col gap-2 border border-primary p-3">
+          <p>
+            {question.options[selected].is_correct ? "Correct!" : "Not quite."}
+          </p>
+          <p>{question.explanation}</p>
+          <Button variant="dark" onClick={handleNext}>
+            {current + 1 < questions.length ? "Next" : "Finish"}
+          </Button>
+        </div>
+      )}
+    </>
   );
 }
 

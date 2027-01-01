@@ -52,9 +52,7 @@ function RandomEvent() {
     if (option.consequence?.coins) addCoins(option.consequence.coins);
   };
 
-  // The player has to choose before the event can be closed
   const handleClose = () => {
-    if (!chosen) return;
     setEvent(null);
     setChosen(null);
   };
@@ -63,18 +61,13 @@ function RandomEvent() {
   const effects = describeConsequence(chosen?.consequence);
 
   return (
-    <Modal onClose={handleClose}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="random-event-description"
-        className="w-110 max-w-[calc(100vw-2rem)] max-h-[calc(100vh-2rem)] overflow-y-auto border border-primary bg-white text-neutral-900 dark:bg-neutral-900 dark:text-neutral-100 dark:border-neutral-700 p-4 flex flex-col gap-4"
-      >
-        <h4>Random event</h4>
-        <p id="random-event-description">{event.description}</p>
+    <Modal onClose={handleClose} dismissible={Boolean(chosen)} label="Random event">
+      <h4>Random event</h4>
+      <p>{event.description}</p>
 
-        {!chosen &&
-          event.options.map((option) => (
+      {!chosen && (
+        <div className="flex flex-col gap-3">
+          {event.options.map((option) => (
             <Button
               key={option.text}
               variant="dark"
@@ -84,10 +77,13 @@ function RandomEvent() {
               {option.text}
             </Button>
           ))}
+        </div>
+      )}
 
-        {chosen && (
-          <>
-            <p className={`w-fit px-3 py-1 text-neutral-900 ${outcome.color}`}>
+      {chosen && (
+        <>
+          <div className="flex flex-col gap-3">
+            <p className={`w-fit p-2 text-neutral-900 ${outcome.color}`}>
               {outcome.label}
             </p>
             <p>{chosen.message}</p>
@@ -98,10 +94,10 @@ function RandomEvent() {
                 <li>Nothing changes.</li>
               )}
             </ul>
-            <Button variant="dark" onClick={handleClose}>Continue</Button>
-          </>
-        )}
-      </div>
+          </div>
+          <Button variant="dark" onClick={handleClose}>Continue</Button>
+        </>
+      )}
     </Modal>
   );
 }

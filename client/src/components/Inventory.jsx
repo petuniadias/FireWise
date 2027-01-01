@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import Button from "./ui/Button";
 import { useGameStore } from "../store/useGameStore";
 import { startItemDrag } from "../utils/dragAndDrop";
 
@@ -9,8 +11,13 @@ function Inventory() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-10 bg-surface md:static md:shrink-0">
-      <div className="flex flex-col gap-2 border border-primary p-3">
-        <h5>Inventory</h5>
+      <div className="flex flex-col gap-3 border border-primary p-3">
+        <div className="flex items-center justify-between gap-3">
+          <h5>Inventory</h5>
+          <Link to="/shop">
+            <Button variant="outlined" fullWidth={false}>Store</Button>
+          </Link>
+        </div>
 
         <div className="flex gap-2 overflow-x-auto">
           {inventory.map((item) => (

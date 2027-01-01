@@ -7,6 +7,7 @@ import {
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 const USER_KEY = "user";
+const PROFILES_KEY = "profiles";
 
 export const storage = {
   getUser() {
@@ -21,6 +22,23 @@ export const storage = {
   },
   clearUser() {
     localStorage.removeItem(USER_KEY);
+  },
+  // The API doesn't store these, so they are kept here per user and survive a logout
+  getProfile(userId) {
+    try {
+      return JSON.parse(localStorage.getItem(PROFILES_KEY))?.[userId] ?? {};
+    } catch {
+      return {};
+    }
+  },
+  setProfile(userId, profile) {
+    let profiles = {};
+    try {
+      profiles = JSON.parse(localStorage.getItem(PROFILES_KEY)) ?? {};
+    } catch {
+      // Corrupted data: start again
+    }
+    localStorage.setItem(PROFILES_KEY, JSON.stringify({ ...profiles, [userId]: profile }));
   },
 };
 

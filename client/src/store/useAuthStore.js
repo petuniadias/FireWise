@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { storage, loginUser, registerUser } from "../lib/api";
 
-export const useAuthStore = create((set) => ({
+export const useAuthStore = create((set, get) => ({
   user: storage.getUser(),
   loading: false,
   error: null,
@@ -10,6 +10,9 @@ export const useAuthStore = create((set) => ({
     set({ loading: true, error: null });
     try {
       const data = await registerUser({ email, password });
+      // The API only returns the token on login
+      if (!data.offline) return await get().login({ email, password });
+
       storage.setUser(data);
       set({ user: data, loading: false });
       return data;
@@ -23,25 +26,30 @@ export const useAuthStore = create((set) => ({
     set({ loading: true, error: null });
     try {
       const data = await loginUser({ email, password });
-      storage.setUser(data);
-      set({ user: data, loading: false });
-      return data;
+      const user = { ...data, ...storage.getProfile(data.id) };
+      storage.setUser(user);
+      set({ user, loading: false });
+      return user;
     } catch (err) {
       set({ error: err.message, loading: false });
       throw err;
     }
   },
 
-  updateProfile: ({ name, email }) => {
-    set((state) => {
-      const user = {
-        ...state.user,
-        ...(name && { name }),
-        ...(email && { email }),
-      };
-      storage.setUser(user);
-      return { user };
-    });
+  updateProfile: ({ email, ...changes }) => {
+    const current = get().user;
+    if (!current) return;
+
+    // Only name, character and onboarded: changing the e-mail here doesn't change the login
+    const profile = { ...storage.getProfile(current.id) };
+    for (const key of ["name", "character", "onboarded"]) {
+      if (changes[key]) profile[key] = changes[key];
+    }
+    storage.setProfile(current.id, profile);
+
+    const user = { ...current, ...profile, ...(email && { email }) };
+    storage.setUser(user);
+    set({ user });
   },
 
   logout: () => {
