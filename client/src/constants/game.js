@@ -25,6 +25,15 @@ export const DEFAULT_WEATHER = {
   temperature: 25,
 };
 
+export const WEATHER_UPDATE_INTERVAL = 5000; // ms
+
+// Limits and maximum change per update
+export const WEATHER_VARIATION = {
+  humidity: { min: 15, max: 90, maxStep: 4 },
+  wind: { min: 0, max: 40, maxStep: 3 },
+  temperature: { min: 10, max: 40, maxStep: 1 },
+};
+
 // Images
 export const DEFAULT_ITEM_IMAGE = "/fire.png";
 export const DEFAULT_CHARACTER = "/character.svg";

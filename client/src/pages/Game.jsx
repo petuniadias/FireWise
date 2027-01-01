@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
 import ProgressBar from "../components/ui/ProgressBar";
@@ -6,7 +6,7 @@ import TerrainGrid from "../components/TerrainGrid";
 import Inventory from "../components/Inventory";
 import { calculateGridFireRisk, applyFireThreshold } from "../utils/fireRisk";
 
-import { WEATHER_METRICS } from "../constants/game.js";
+import { WEATHER_METRICS, WEATHER_UPDATE_INTERVAL } from "../constants/game.js";
 import { Link } from "react-router-dom";
 
 import { useGameStore } from "../store/useGameStore";
@@ -14,6 +14,12 @@ import { useGameStore } from "../store/useGameStore";
 function Game() {
   const weather = useGameStore((s) => s.weather);
   const blocks = useGameStore((s) => s.blocks);
+  const updateWeather = useGameStore((s) => s.updateWeather);
+
+  useEffect(() => {
+    const timer = setInterval(updateWeather, WEATHER_UPDATE_INTERVAL);
+    return () => clearInterval(timer);
+  }, [updateWeather]);
 
   const { totalFireRisk, gameBlocks } = useMemo(() => {
     const risk = calculateGridFireRisk(blocks, weather);

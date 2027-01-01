@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { fetchStaticDb } from "../lib/api";
 import { TOTAL_BLOCKS, DEFAULT_WEATHER, DEFAULT_ITEM_IMAGE } from "../constants/game";
+import { getNextWeather } from "../utils/weather";
 
 const INITIAL_BLOCKS = Array.from({ length: TOTAL_BLOCKS }, (_, index) => ({
   id: index + 1,
@@ -17,12 +18,14 @@ export const useGameStore = create((set, get) => ({
 
   setWeather: (weather) => set({ weather }),
 
+  updateWeather: () => set((state) => ({ weather: getNextWeather(state.weather) })),
+
   addToInventory: (item) =>
     set((state) => {
       const existing = state.inventory.find((i) => i.id === item.id);
       if (existing) {
         return {
-          inventory: state.inventory.map((i) => (String(i.id) === String(itemId) ? { ...i, quantity: i.quantity - 1 } : i))
+          inventory: state.inventory.map((i) => (i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i))
         };
       }
       return { inventory: [...state.inventory, { ...item, quantity: 1 }] };
