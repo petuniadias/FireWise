@@ -13,13 +13,21 @@ import Profile from "./pages/Profile";
 import EmptyState from "./pages/EmptyState";
 
 import { useThemeStore } from "./store/useThemeStore";
+import { useAuthStore } from "./store/useAuthStore";
+import { useProgressStore } from "./store/useProgressStore";
 
 function App() {
   const dark = useThemeStore((s) => s.dark);
+  const userId = useAuthStore((s) => s.user?.id);
+  const loadProgress = useProgressStore((s) => s.loadProgress);
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
   }, [dark]);
+
+  useEffect(() => {
+    if (userId) loadProgress(userId);
+  }, [userId, loadProgress]);
 
   return (
     <MainLayout>

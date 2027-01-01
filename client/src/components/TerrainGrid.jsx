@@ -3,6 +3,7 @@ import { useGameStore } from "../store/useGameStore";
 
 function TerrainGrid({ blocks = 50, cols = 5 }) {
   const placeItem = useGameStore((s) => s.placeItem);
+  const removeHazard = useGameStore((s) => s.removeHazard);
   const n_col = cols ?? 5;
   const items = Array.isArray(blocks)
     ? blocks
@@ -21,7 +22,22 @@ function TerrainGrid({ blocks = 50, cols = 5 }) {
             if (block?.id != null && !block.item) placeItem(block.id, itemId);
           }}
         >
-          {block?.item && (
+          {block?.item?.isHazard && (
+            <button
+              type="button"
+              onClick={() => removeHazard(block.id)}
+              aria-label={`Remove ${block.item.name}`}
+              title={`Remove ${block.item.name}`}
+              className="w-full h-full flex items-center justify-center cursor-pointer"
+            >
+              <img
+                src={block.item.image}
+                alt=""
+                className="w-3/4 h-3/4 object-contain pointer-events-none"
+              />
+            </button>
+          )}
+          {block?.item && !block.item.isHazard && (
             <img
               src={block.item.image}
               alt={block.item.name}

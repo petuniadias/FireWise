@@ -6,7 +6,11 @@ import TerrainGrid from "../components/TerrainGrid";
 import Inventory from "../components/Inventory";
 import { calculateGridFireRisk, applyFireThreshold } from "../utils/fireRisk";
 
-import { WEATHER_METRICS, WEATHER_UPDATE_INTERVAL } from "../constants/game.js";
+import {
+  HAZARD_SPAWN_INTERVAL,
+  WEATHER_METRICS,
+  WEATHER_UPDATE_INTERVAL,
+} from "../constants/game.js";
 import { Link } from "react-router-dom";
 
 import { useGameStore } from "../store/useGameStore";
@@ -15,11 +19,17 @@ function Game() {
   const weather = useGameStore((s) => s.weather);
   const blocks = useGameStore((s) => s.blocks);
   const updateWeather = useGameStore((s) => s.updateWeather);
+  const spawnHazard = useGameStore((s) => s.spawnHazard);
 
   useEffect(() => {
     const timer = setInterval(updateWeather, WEATHER_UPDATE_INTERVAL);
     return () => clearInterval(timer);
   }, [updateWeather]);
+
+  useEffect(() => {
+    const timer = setInterval(spawnHazard, HAZARD_SPAWN_INTERVAL);
+    return () => clearInterval(timer);
+  }, [spawnHazard]);
 
   const { totalFireRisk, gameBlocks } = useMemo(() => {
     const risk = calculateGridFireRisk(blocks, weather);

@@ -1,7 +1,8 @@
 import { create } from "zustand";
+import { persist } from "zustand/middleware";
 import { fetchStaticDb } from "../lib/api";
 
-export const useProgressStore = create((set, get) => ({
+export const useProgressStore = create(persist((set, get) => ({
   userId: null,
   coins: 0,
   playerFireRisk: 0,
@@ -49,4 +50,13 @@ export const useProgressStore = create((set, get) => ({
         : { badges: [...state.badges, badge] }
     );
   },
+}), {
+  // userId is saved too, so loadProgress doesn't reset the coins after a reload
+  name: "firewise-progress",
+  partialize: ({ userId, coins, playerFireRisk, badges }) => ({
+    userId,
+    coins,
+    playerFireRisk,
+    badges,
+  }),
 }));

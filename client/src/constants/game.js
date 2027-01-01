@@ -34,9 +34,18 @@ export const WEATHER_VARIATION = {
   temperature: { min: 10, max: 40, maxStep: 1 },
 };
 
+export const HAZARD_SPAWN_INTERVAL = 8000; // ms
+
+// Things the player has to clear from the terrain.
+// fire_risk is averaged over the whole grid: 100 on one of 50 blocks adds 2%.
+export const HAZARDS = [
+  { id: "cigarette", name: "Lit cigarette butt", image: "/cigarette.png", fire_risk: 100 },
+  { id: "dry-leaves", name: "Dry leaves", image: "/dry-leaves.png", fire_risk: 50 },
+];
+
 // Images
 export const DEFAULT_ITEM_IMAGE = "/fire.png";
-export const DEFAULT_CHARACTER = "/character.svg";
+export const DEFAULT_CHARACTER = "/character.png";
 
 export const MAX_QUIZ_COINS = 50;
 
