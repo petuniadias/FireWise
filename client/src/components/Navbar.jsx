@@ -11,7 +11,7 @@ import Modal from "./ui/Modal";
 import Questions from "./Questions";
 
 function Navbar() {
-  const { value: isOpen, setValue: setIsOpen, toggle: toggleMenu } = useToggle(false);
+  const { value: isOpen, toggle: toggleMenu, setFalse: closeMenu } = useToggle(false);
   const { pathname } = useLocation();
   const user = useAuthStore((s) => s.user);
   const coins = useProgressStore((s) => s.coins);
@@ -21,7 +21,6 @@ function Navbar() {
   const isDrawerOpen = showUserUI && isOpen;
   const navBorderClass = !isDrawerOpen ? "border-b border-b-gray-300" : "md:border-b md:border-b-gray-300";
 
-  const closeMenu = () => setIsOpen(false);
   const closeQuestions = () => setIsQuestionsOpen(false);
 
   return (
